@@ -62,7 +62,13 @@ The repository uses **SHA-256 object IDs** (`git rev-parse --show-object-format`
 - **Dependency injection:** Use constructor injection for class dependencies in components and services. Use `@Inject(...)` for tokens such as `DOCUMENT` and `PLATFORM_ID`. Tests use `TestBed.inject(...)` to retrieve dependencies from the test injector.
 - Components use `takeUntilDestroyed()` pattern for RxJS subscription cleanup
 - Pre-rendering routes must be kept in sync across `routes.base.txt`, `app-routing.module.ts`, and `sitemap.base.xml`.
-- **Content data** lives in `src/assets/data`. `scripts/validate-content.js` runs before routes, the sitemap and `ng build`; for now it checks that every `.json` file parses.
+- **Content data** lives in `src/assets/data` as flat JSON arrays, typed by `src/app/data/interfaces.ts`:
+  - `projects.json` — every project (`Project`): `id` (kebab-case, also its subdomain), `name`, `summary` (1–2 sentences, Home cards), `tagline` (one line, lists), `status` (`active` | `incubating` | `attic`), `language`, `repoUrl`, optional `websiteUrl` (only once the site is live), optional `maven` + `latestRelease` (always together), and `order` within its status.
+  - `stewards.json` — foundation stewards (`Steward`): `name` and GitHub `github` handle without `@`.
+  - Lists such as latest releases, the Home grid and status counts are derived in components, never stored.
+- **DataService** (`src/app/shared/services/data.service.ts`) exposes `projects$`, `stewards$` and `projectById(id)`. Each file is fetched once and cached via `shareReplay({ bufferSize: 1, refCount: false })`.
+- **Validation:** `scripts/validate-content.js` runs before routes, the sitemap and `ng build`. Errors fail the build: invalid JSON, missing/mistyped/unknown fields, duplicate or non-kebab ids, unknown statuses, `latestRelease` without `maven` (or the reverse), non-ISO dates, non-https URLs, bad steward handles. An Active project without a `websiteUrl` is a warning. `--strict` also fails on placeholder text like `[ONE-LINE DESCRIPTION]` in `src/**/*.{json,html,md}`; CI runs it only on PRs into `production`.
+- **Test fixtures** (`PROJECT_FIXTURES`, `STEWARD_FIXTURES`) and a `STUB_DATA_SERVICE` are in `src/app/data/test-fixtures.ts`.
 - **HTTP transfer cache** (auto-enabled via `provideClientHydration()`) embeds the SSG-time fetch responses into pre-rendered HTML, so client hydration needs no second fetch.
 - **Response headers:** `src/_headers` (copied into the build output) sets Cloudflare Pages headers. It marks `staging.zeplinko.org` and `zeplinko-site.pages.dev` as `noindex`; branch previews are `noindex` by default.
 

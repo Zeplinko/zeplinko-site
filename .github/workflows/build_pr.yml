@@ -25,6 +25,11 @@ jobs:
       - name: Node Dependencies
         run: npm ci
 
+      # Placeholders may sit on staging but must never ship to production.
+      - name: Validate Content (strict)
+        if: github.base_ref == 'production'
+        run: npm run validate-content -- --strict
+
       - name: Run Test
         run: npm run test
 
