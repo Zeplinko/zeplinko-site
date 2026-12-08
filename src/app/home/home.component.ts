@@ -24,6 +24,7 @@ export const ORGANIZATION_JSON_LD = {
   '@type': 'Organization',
   name: 'Zeplinko',
   url: 'https://zeplinko.org/',
+  logo: 'https://zeplinko.org/assets/brand/logo.png',
   sameAs: ['https://github.com/Zeplinko'],
 };
 
