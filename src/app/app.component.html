@@ -1,11 +1,13 @@
 <a
   href="#main-content"
-  class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[1000] focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:text-gray-900"
+  class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[1000] focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:text-ink"
   (click)="$event.preventDefault(); mainContent.focus()"
 >
   Skip to content
 </a>
 
+<app-nav-bar />
 <main #mainContent id="main-content" tabindex="-1" class="flex flex-1 flex-col">
   <router-outlet></router-outlet>
 </main>
+<app-footer />

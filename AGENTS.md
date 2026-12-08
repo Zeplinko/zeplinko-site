@@ -31,7 +31,13 @@ Both outputs are gitignored. The build log says `Prerendered N static routes`. *
 
 **SSR (local preview only):** `server.ts` runs an Express server using Angular's `CommonEngine`. The SSR module is `app.module.server.ts`. Production hosting on Cloudflare uses the pre-rendered static output, not this server.
 
-**Styling:** Global styles in `src/styles.scss` combine Angular Material theming with Tailwind CSS. Components use Tailwind utility classes. Custom `primary` color defined via CSS variable in `tailwind.config.js`.
+**Styling:** Global styles in `src/styles.scss` combine Angular Material theming with Tailwind CSS. Components use Tailwind utility classes.
+
+- **Tokens** live in `tailwind.config.js`: colours `ink`, `paper`, `rule`, `cobalt`, `status-*`, `night`; fonts `serif` (Newsreader), `sans` (Inter), `mono` (JetBrains Mono); `max-w-site` (1200px). The `primary` colour is the CSS variable `--color-primary` (cobalt).
+- **Fonts are self-hosted** in `src/assets/fonts` (Latin subset, variable weight, SIL OFL 1.1 with their license files). Inter and Newsreader are preloaded in `index.html`. Never add a third-party font or icon link.
+- **Shared classes** in `@layer components` in `styles.scss`: `.z-container`, `.z-eyebrow`, `.z-display` (page H1), `.z-section-title` (H2), `.z-card-title`, `.z-item-title` (H3), `.z-lead`, `.z-btn-primary`, `.z-btn-outline`, `.z-link-arrow`, `.foot-link`. Use them instead of repeating type styles, so component styles stay under the 2 kB budget.
+- **Icons** are SVG strings in `src/app/shared/icons.ts`, registered at start-up with `MatIconRegistry.addSvgIconLiteral` and used as `<mat-icon svgIcon="name" />`.
+- **Site chrome:** `NavBarComponent` (header; a full-height menu panel below `md`), `FooterComponent` (four columns; a compact two-column link grid on phones), `LogoComponent` (`inverse` for dark backgrounds) and `StatusBadgeComponent` (`status` input).
 
 **Responsive design:** All pages must work on both desktop and mobile. Use Tailwind responsive breakpoints (`sm:`, `md:`, `lg:`, `xl:`) — never build desktop-only layouts.
 
