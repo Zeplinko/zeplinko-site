@@ -1,6 +1,244 @@
-<section class="z-container flex flex-col gap-5 py-12 sm:py-24">
-  <p class="z-eyebrow">The Zeplinko Foundation</p>
-  <h1 class="z-display max-w-[16em]">
-    A home for open-source libraries that are built to last.
-  </h1>
+<!-- Hero + latest releases -->
+<section
+  class="z-container grid items-center gap-8 pb-0 pt-10 sm:gap-16 sm:pb-24 sm:pt-[88px] lg:grid-cols-2"
+>
+  <div class="flex flex-col gap-[18px] sm:gap-6">
+    <p class="z-eyebrow">The Zeplinko Foundation</p>
+    <h1 class="z-display">
+      A home for open-source libraries that are built to last.
+    </h1>
+    <p class="z-lead max-w-[34em]">
+      Zeplinko hosts independent open-source projects under one roof. Each
+      project has its own maintainers and its own website, and every project
+      follows the same rules for licensing, releases and security.
+    </p>
+    <div
+      class="flex flex-col gap-3 pt-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6 sm:pt-2"
+    >
+      <a routerLink="/projects" class="z-btn-primary">Browse projects</a>
+      <a
+        [routerLink]="propose.path"
+        [fragment]="propose.fragment"
+        class="flex min-h-[48px] items-center justify-center rounded-md border border-solid border-rule-strong bg-white font-semibold text-ink sm:min-h-0 sm:border-0 sm:bg-transparent sm:text-cobalt"
+        >Propose a project<span class="hidden sm:inline">&nbsp;→</span></a
+      >
+    </div>
+  </div>
+
+  <app-latest-releases [projects]="releases()" />
+</section>
+
+<!-- Projects -->
+<section
+  aria-labelledby="projects-h"
+  class="mt-12 border-0 border-y border-solid border-rule bg-white sm:mt-0"
+>
+  <div class="z-container flex flex-col gap-5 py-10 sm:gap-10 sm:py-[88px]">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="flex max-w-[640px] flex-col gap-2.5">
+        <h2 id="projects-h" class="z-section-title">Projects</h2>
+        <p class="m-0 hidden text-[17px] text-ink-2 sm:block">
+          Each project is run by its own team, with its own repository, release
+          schedule and website.
+        </p>
+      </div>
+      <a routerLink="/projects" class="z-link-arrow hidden sm:inline"
+        >All projects →</a
+      >
+    </div>
+
+    <!-- Wider screens: cards, ending with an invitation -->
+    <div
+      class="hidden gap-6 sm:grid sm:grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))]"
+    >
+      @for (project of gridProjects(); track project.id) {
+        <app-project-card [project]="project" />
+      }
+      <a
+        [routerLink]="propose.path"
+        [fragment]="propose.fragment"
+        class="flex flex-col justify-center gap-2 rounded-lg bg-cobalt-soft p-7 text-ink hover:text-ink hover:no-underline"
+      >
+        <span class="font-serif text-[26px] font-medium"
+          >Your project here</span
+        >
+        <span class="text-ink-2"
+          >Have a library that needs a long-term home? Read how incubation
+          works.</span
+        >
+        <span class="font-semibold text-cobalt">Propose a project →</span>
+      </a>
+    </div>
+
+    <!-- Phone: list rows -->
+    <ul class="m-0 flex list-none flex-col p-0 sm:hidden">
+      @for (project of gridProjects(); track project.id) {
+        <li
+          class="border-0 border-t border-solid border-rule-light last:border-b"
+        >
+          <a
+            class="flex flex-col gap-1.5 py-4 text-ink hover:text-ink hover:no-underline"
+            [href]="href(project)"
+          >
+            <span class="flex items-center justify-between gap-2">
+              <span class="font-serif text-[21px]">{{ project.name }}</span>
+              <app-status-badge [status]="project.status" />
+            </span>
+            <span class="text-[15px] text-ink-2">{{ project.tagline }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+    <a routerLink="/projects" class="z-link-arrow sm:hidden">All projects →</a>
+  </div>
+</section>
+
+<!-- How Zeplinko works -->
+<section
+  aria-labelledby="how-h"
+  class="z-container grid gap-4 pt-12 sm:gap-14 sm:py-24 lg:grid-cols-2"
+>
+  <div class="flex flex-col gap-4">
+    <h2 id="how-h" class="z-section-title">How Zeplinko works</h2>
+    <p class="m-0 text-[17px] text-ink-2">
+      The foundation looks after the shared parts, like the name, the release
+      keys, the website and the rules. Each project's team looks after its code.
+    </p>
+    <a routerLink="/foundation" class="z-link-arrow hidden sm:inline"
+      >Read the governance model →</a
+    >
+  </div>
+  <ol class="m-0 flex list-none flex-col p-0">
+    @for (
+      point of [
+        {
+          title: "Teams run their projects",
+          text: "Maintainers decide their project's roadmap, review changes and cut releases. The foundation does not direct the code.",
+        },
+        {
+          title: "One release standard",
+          text: "Apache License 2.0, signed artifacts on Maven Central, CI on every pull request and a public changelog, for every project.",
+        },
+        {
+          title: "A clear path from idea to stable",
+          text: "New projects start in incubation. They become Active once they have a release, documentation and at least two maintainers.",
+        },
+      ];
+      track point.title;
+      let i = $index
+    ) {
+      <li
+        class="grid grid-cols-[44px_minmax(0,1fr)] gap-1 border-0 border-t border-solid border-rule py-4 last:border-b sm:grid-cols-[64px_minmax(0,1fr)] sm:gap-2 sm:py-6"
+      >
+        <span class="font-serif text-2xl text-cobalt sm:text-[30px]"
+          >0{{ i + 1 }}</span
+        >
+        <div class="flex flex-col gap-1 sm:gap-1.5">
+          <h3 class="z-item-title">{{ point.title }}</h3>
+          <p class="m-0 text-[15px] text-ink-2 sm:text-base">
+            {{ point.text }}
+          </p>
+        </div>
+      </li>
+    }
+  </ol>
+  <a routerLink="/foundation" class="z-link-arrow sm:hidden"
+    >Read the governance model →</a
+  >
+</section>
+
+<!-- Project lifecycle -->
+<section
+  aria-labelledby="life-h"
+  class="mt-12 border-0 border-y border-solid border-rule bg-white sm:mt-0"
+>
+  <div class="z-container flex flex-col gap-8 py-10 sm:gap-10 sm:py-[88px]">
+    <h2 id="life-h" class="z-section-title">The project lifecycle</h2>
+    <ol
+      class="m-0 grid list-none border-0 border-t-[3px] border-solid border-ink p-0 sm:grid-cols-2 lg:grid-cols-4"
+    >
+      @for (
+        stage of [
+          {
+            name: "Proposal",
+            colour: "text-ink-muted",
+            text: "A short write-up covering what the project does, who will maintain it and why it belongs here.",
+          },
+          {
+            name: "Incubating",
+            colour: "text-status-incubating-fg",
+            text: "The code moves into the Zeplinko org. The team sets up CI, license headers and a first release.",
+          },
+          {
+            name: "Active",
+            colour: "text-status-active-fg",
+            text: "Releases on Maven Central, published docs, two or more maintainers and a security contact.",
+          },
+          {
+            name: "Attic",
+            colour: "text-ink-muted",
+            text: "Projects without maintainers are archived. Code and past releases stay available, but no new releases are made.",
+          },
+        ];
+        track stage.name;
+        let i = $index
+      ) {
+        <li class="flex flex-col gap-2.5 pb-6 pr-6 pt-6 sm:pb-0">
+          <span
+            class="text-[13px] font-semibold uppercase tracking-[0.1em]"
+            [class]="stage.colour"
+            >Stage {{ i + 1 }}</span
+          >
+          <h3 class="z-card-title">{{ stage.name }}</h3>
+          <p class="m-0 text-ink-2">{{ stage.text }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<!-- Get involved -->
+<section
+  id="involved"
+  aria-labelledby="inv-h"
+  class="z-container flex flex-col gap-8 py-12 sm:gap-10 sm:py-24"
+>
+  <h2 id="inv-h" class="z-section-title">Get involved</h2>
+  <div class="grid gap-6 md:grid-cols-3">
+    <div
+      class="flex flex-col gap-2.5 border-0 border-t border-solid border-ink pt-5"
+    >
+      <h3 class="z-item-title">Contribute</h3>
+      <p class="m-0 text-ink-2">
+        Every repository has a contributing guide and issues labelled for
+        first-time contributors.
+      </p>
+      <a class="z-link-arrow" [href]="contributingUrl">Contributing guide →</a>
+    </div>
+    <div
+      class="flex flex-col gap-2.5 border-0 border-t border-solid border-ink pt-5"
+    >
+      <h3 class="z-item-title">Report a vulnerability</h3>
+      <p class="m-0 text-ink-2">
+        Report it privately through the affected project's GitHub security
+        advisories. Please don't open a public issue.
+      </p>
+      <a class="z-link-arrow" routerLink="/security">Security policy →</a>
+    </div>
+    <div
+      class="flex flex-col gap-2.5 border-0 border-t border-solid border-ink pt-5"
+    >
+      <h3 class="z-item-title">Propose a project</h3>
+      <p class="m-0 text-ink-2">
+        Bring a library with an Apache-compatible license and at least one
+        committed maintainer.
+      </p>
+      <a
+        class="z-link-arrow"
+        [routerLink]="propose.path"
+        [fragment]="propose.fragment"
+        >How incubation works →</a
+      >
+    </div>
+  </div>
 </section>

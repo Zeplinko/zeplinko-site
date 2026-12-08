@@ -1,0 +1,41 @@
+<article
+  class="flex w-full flex-col gap-3.5 rounded-lg border border-solid p-7"
+  [class]="
+    project.status === 'incubating'
+      ? 'border-dashed border-rule-strong bg-paper'
+      : 'border-rule bg-white'
+  "
+>
+  <div class="flex items-center justify-between gap-3">
+    <h3 class="z-card-title">
+      <a class="text-ink" [href]="href(project)">{{ project.name }}</a>
+    </h3>
+    <app-status-badge [status]="project.status" />
+  </div>
+
+  <p class="m-0 grow text-ink-2">{{ project.summary }}</p>
+
+  <div
+    class="flex flex-wrap gap-x-5 gap-y-2 border-0 border-t border-solid pt-3.5 text-sm text-ink-muted"
+    [class]="
+      project.status === 'incubating' ? 'border-rule' : 'border-rule-light'
+    "
+  >
+    <span>{{ project.language }}</span>
+    <span>{{
+      project.latestRelease
+        ? "v" + project.latestRelease.version
+        : "No release yet"
+    }}</span>
+    <span class="ml-auto flex gap-5">
+      @if (project.websiteUrl) {
+        <a class="font-semibold" [href]="project.websiteUrl"
+          >Website<span class="sr-only"> of {{ project.name }}</span></a
+        >
+      }
+      <a class="font-semibold" [href]="project.repoUrl"
+        >Source<span class="sr-only"> code of {{ project.name }}</span></a
+      >
+    </span>
+  </div>
+</article>
