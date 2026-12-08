@@ -43,10 +43,16 @@ export class AppComponent implements OnInit {
       return;
     }
 
+    // Filter pages (e.g. /projects?status=active) share one canonical URL.
+    const url =
+      data['canonicalIgnoresQuery'] === true
+        ? this.router.url.split(/[?#]/)[0]
+        : this.router.url;
+
     this.seo.setMeta({
       title: data['title'],
       description: data['description'] ?? '',
-      url: this.router.url,
+      url,
       noindex: data['noindex'] === true,
     });
 

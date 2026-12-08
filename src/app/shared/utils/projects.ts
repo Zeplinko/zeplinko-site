@@ -17,6 +17,14 @@ export function byStatusThenOrder(a: Project, b: Project): number {
   );
 }
 
+/** Orders projects by status, then alphabetically: the Projects directory. */
+export function byStatusThenName(a: Project, b: Project): number {
+  return (
+    STATUS_RANK[a.status] - STATUS_RANK[b.status] ||
+    a.name.localeCompare(b.name)
+  );
+}
+
 /** Projects with a release, newest first (ties by name), at most `limit`. */
 export function latestReleases(projects: Project[], limit = 3): Project[] {
   return projects

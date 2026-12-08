@@ -12,6 +12,18 @@ export const routes: Routes = [
         'Zeplinko hosts independent open-source projects under one roof, with shared rules for licensing, releases and security.',
     },
   },
+  {
+    path: 'projects',
+    loadComponent: () =>
+      import('./projects/projects.component').then((m) => m.ProjectsComponent),
+    data: {
+      title: 'Projects',
+      description:
+        'Every Zeplinko project, with its status, latest release and Maven coordinates. Search by name, description or artifact.',
+      // ?status= and ?q= are filters on the same page, not separate pages.
+      canonicalIgnoresQuery: true,
+    },
+  },
   // Keep last so dynamic routes can handle URLs without prerendered HTML.
   {
     path: '**',

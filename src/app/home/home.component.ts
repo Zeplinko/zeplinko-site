@@ -17,12 +17,7 @@ import {
 import { LatestReleasesComponent } from './components/latest-releases/latest-releases.component';
 import { ProjectCardComponent } from '../shared/components/project-card/project-card.component';
 import { StatusBadgeComponent } from '../shared/components/status-badge/status-badge.component';
-
-// Until the proposals repository exists, "Propose a project" explains the
-// lifecycle on the Foundation page.
-export const PROPOSE_LINK = { path: '/foundation', fragment: 'lifecycle' };
-export const CONTRIBUTING_URL =
-  'https://github.com/Zeplinko/.github/blob/main/CONTRIBUTING.md';
+import { CONTRIBUTING_URL, PROPOSE_LINK } from '../shared/links';
 
 export const ORGANIZATION_JSON_LD = {
   '@context': 'https://schema.org',

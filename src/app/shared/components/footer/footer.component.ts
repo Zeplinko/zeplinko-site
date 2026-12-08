@@ -5,8 +5,7 @@ import { map } from 'rxjs';
 import { LogoComponent } from '../logo/logo.component';
 import { DataService } from '../../services/data.service';
 import { Project } from '../../../data/interfaces';
-
-export const LICENSE_URL = 'https://www.apache.org/licenses/LICENSE-2.0';
+import { LICENSE_URL } from '../../links';
 
 /** The first three Active projects by display order. */
 export function footerProjects(projects: Project[]): Project[] {

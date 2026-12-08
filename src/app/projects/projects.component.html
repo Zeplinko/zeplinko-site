@@ -1,0 +1,250 @@
+<div
+  class="z-container flex flex-col gap-8 pb-16 pt-10 sm:gap-10 sm:pb-24 sm:pt-[72px]"
+>
+  <div class="flex flex-wrap items-end justify-between gap-6">
+    <div class="flex max-w-[680px] flex-col gap-3.5">
+      <h1 class="z-display sm:text-[56px] sm:leading-[1.05]">Projects</h1>
+      <p class="m-0 text-[17px] text-ink-2 sm:text-lg">
+        Every Zeplinko project has its own team, repository and website. The
+        status shows where a project is in its lifecycle.
+      </p>
+    </div>
+    <a
+      class="z-link-arrow"
+      [routerLink]="propose.path"
+      [fragment]="propose.fragment"
+      >Propose a project →</a
+    >
+  </div>
+
+  <!-- Search and status filter -->
+  <div
+    class="flex flex-wrap items-end justify-between gap-5 border-0 border-y border-solid border-rule py-5"
+  >
+    <div class="flex max-w-[380px] flex-[1_1_280px] flex-col gap-1.5">
+      <label for="project-search" class="text-[13px] font-semibold text-ink-2"
+        >Search projects</label
+      >
+      <input
+        id="project-search"
+        type="search"
+        autocomplete="off"
+        placeholder="Name, description or artifact"
+        class="h-11 rounded-md border border-solid border-rule-strong bg-white px-3.5 font-sans text-[15px] text-ink"
+        [value]="searchText()"
+        (input)="onSearch($any($event.target).value)"
+      />
+    </div>
+    <div
+      role="group"
+      aria-label="Filter by status"
+      class="flex flex-wrap gap-2"
+    >
+      @for (filter of filters; track filter) {
+        <button
+          type="button"
+          class="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-solid px-4 font-sans text-[15px] font-medium"
+          [class]="
+            status() === filter
+              ? 'border-ink bg-ink text-white'
+              : 'border-rule-strong bg-white text-ink'
+          "
+          [attr.aria-pressed]="status() === filter"
+          (click)="pickStatus(filter)"
+        >
+          {{ labels[filter] }}
+          <span class="text-[13px] opacity-80">{{ counts()[filter] }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <p class="sr-only" aria-live="polite">
+    {{ results().length }} {{ results().length === 1 ? "project" : "projects" }}
+  </p>
+
+  <!-- Results -->
+  <div
+    class="overflow-hidden rounded-lg border border-solid border-rule bg-white"
+  >
+    @if (results().length > 0) {
+      <!-- Wide screens: table -->
+      <table
+        class="hidden w-full border-collapse text-left text-[15px] lg:table"
+      >
+        <thead>
+          <tr
+            class="bg-paper text-[13px] uppercase tracking-[0.06em] text-ink-2"
+          >
+            <th scope="col" class="w-[38%] px-6 py-3.5 font-semibold">
+              Project
+            </th>
+            <th scope="col" class="px-4 py-3.5 font-semibold">Status</th>
+            <th scope="col" class="px-4 py-3.5 font-semibold">
+              Latest release
+            </th>
+            <th scope="col" class="px-4 py-3.5 font-semibold">
+              Maven coordinates
+            </th>
+            <th scope="col" class="py-3.5 pl-4 pr-6 text-right font-semibold">
+              Links
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (project of results(); track project.id) {
+            <tr
+              class="border-0 border-t border-solid border-rule-light align-top"
+            >
+              <td class="px-6 py-[22px]">
+                <div class="flex flex-col gap-1.5">
+                  <a
+                    class="font-serif text-[22px] font-medium text-ink"
+                    [href]="href(project)"
+                    >{{ project.name }}</a
+                  >
+                  <span class="text-ink-2">{{ project.tagline }}</span>
+                </div>
+              </td>
+              <td class="px-4 py-6">
+                <app-status-badge [status]="project.status" />
+              </td>
+              <td class="whitespace-nowrap px-4 py-6">
+                @if (project.latestRelease; as release) {
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-semibold">{{ release.version }}</span>
+                    <span class="text-sm text-ink-muted">{{
+                      release.date | date: "MMM y"
+                    }}</span>
+                  </div>
+                } @else {
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-semibold" aria-hidden="true">—</span>
+                    <span class="text-sm text-ink-muted">No release yet</span>
+                  </div>
+                }
+              </td>
+              <td class="px-4 py-6">
+                @if (project.maven; as maven) {
+                  <code class="break-words text-ink-2"
+                    >{{ maven.groupId }}:{{ maven.artifactId }}</code
+                  >
+                } @else {
+                  <span aria-hidden="true">—</span>
+                  <span class="sr-only">Not published yet</span>
+                }
+              </td>
+              <td class="whitespace-nowrap py-6 pl-4 pr-6 text-right">
+                <div class="flex justify-end gap-4 font-semibold">
+                  @if (project.websiteUrl) {
+                    <a [href]="project.websiteUrl"
+                      >Website<span class="sr-only">
+                        of {{ project.name }}</span
+                      ></a
+                    >
+                  }
+                  <a [href]="project.repoUrl"
+                    >Source<span class="sr-only">
+                      code of {{ project.name }}</span
+                    ></a
+                  >
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <!-- Narrower screens: list -->
+      <ul class="m-0 list-none p-0 lg:hidden">
+        @for (project of results(); track project.id) {
+          <li
+            class="flex flex-col gap-1.5 border-0 border-t border-solid border-rule-light px-5 py-4 first:border-t-0"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <a
+                class="font-serif text-[21px] text-ink"
+                [href]="href(project)"
+                >{{ project.name }}</a
+              >
+              <app-status-badge [status]="project.status" />
+            </div>
+            <span class="text-[15px] text-ink-2">{{ project.tagline }}</span>
+            <div
+              class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-sm text-ink-muted"
+            >
+              @if (project.latestRelease; as release) {
+                <span
+                  >v{{ release.version }} ·
+                  {{ release.date | date: "MMM y" }}</span
+                >
+              } @else {
+                <span>No release yet</span>
+              }
+              <span class="ml-auto flex gap-4 font-semibold">
+                @if (project.websiteUrl) {
+                  <a [href]="project.websiteUrl"
+                    >Website<span class="sr-only">
+                      of {{ project.name }}</span
+                    ></a
+                  >
+                }
+                <a [href]="project.repoUrl"
+                  >Source<span class="sr-only">
+                    code of {{ project.name }}</span
+                  ></a
+                >
+              </span>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="flex flex-col items-center gap-2 px-6 py-12 text-center">
+        <span class="font-serif text-[22px] text-ink">No projects match</span>
+        <span class="max-w-[440px] text-ink-muted">
+          @if (status() === "attic") {
+            No projects are in the Attic. A project moves here when it no longer
+            has active maintainers.
+          } @else {
+            Try a different search or status.
+          }
+        </span>
+      </div>
+    }
+  </div>
+
+  <!-- Legend -->
+  <section
+    aria-labelledby="status-h"
+    class="grid gap-8 pt-4 md:grid-cols-2 lg:grid-cols-4"
+  >
+    <h2
+      id="status-h"
+      class="m-0 font-serif text-[28px] font-medium leading-[1.2] text-ink"
+    >
+      What the statuses mean
+    </h2>
+    <div class="flex flex-col items-start gap-2">
+      <app-status-badge status="active" />
+      <p class="m-0 text-ink-2">
+        Released on Maven Central, documented, with two or more maintainers.
+        Safe to depend on.
+      </p>
+    </div>
+    <div class="flex flex-col items-start gap-2">
+      <app-status-badge status="incubating" />
+      <p class="m-0 text-ink-2">
+        Accepted and being set up. APIs may change and releases may not exist
+        yet.
+      </p>
+    </div>
+    <div class="flex flex-col items-start gap-2">
+      <app-status-badge status="attic" />
+      <p class="m-0 text-ink-2">
+        No longer maintained. Code and past releases stay available, but nothing
+        new ships.
+      </p>
+    </div>
+  </section>
+</div>

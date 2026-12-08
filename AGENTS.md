@@ -20,7 +20,7 @@ Angular 22 website for the Zeplinko open-source foundation at zeplinko.org, with
 
 **Module structure:** Root `AppModule` declares only `AppComponent`. All page components are **standalone components**.
 
-**Routing:** Defined in `app-routing.module.ts` — `/` (Home) and the `**` Page not found route. **All routes are lazy-loaded** via `loadComponent` so each page is its own JS chunk. Static routes carry `data: { title, description }` for SEO.
+**Routing:** Defined in `app-routing.module.ts` — `/` (Home), `/projects` (directory) and the `**` Page not found route. **All routes are lazy-loaded** via `loadComponent` so each page is its own JS chunk. Static routes carry `data: { title, description }` for SEO.
 
 **SSG / Pre-rendering:** `angular.json` configures `prerender: { routesFile: "routes.txt" }`. Both `routes.txt` and `src/sitemap.xml` are **generated at build time** from committed base files:
 
@@ -74,6 +74,7 @@ The repository uses **SHA-256 object IDs** (`git rev-parse --show-object-format`
   - Lists such as latest releases, the Home grid and status counts are derived, never stored. The helpers are in `src/app/shared/utils/projects.ts` (`latestReleases`, `homeProjects`, `byStatusThenOrder`, `projectHref`). A project's name links to its `websiteUrl`, or its repository until the site is live.
 - **DataService** (`src/app/shared/services/data.service.ts`) exposes `projects$`, `stewards$` and `projectById(id)`. Each file is fetched once and cached via `shareReplay({ bufferSize: 1, refCount: false })`.
 - **Validation:** `scripts/validate-content.js` runs before routes, the sitemap and `ng build`. Errors fail the build: invalid JSON, missing/mistyped/unknown fields, duplicate or non-kebab ids, unknown statuses, `latestRelease` without `maven` (or the reverse), non-ISO dates, non-https URLs, bad steward handles. An Active project without a `websiteUrl` is a warning. `--strict` also fails on placeholder text like `[ONE-LINE DESCRIPTION]` in `src/**/*.{json,html,md}`; CI runs it only on PRs into `production`.
+- **Links used on several pages** (Propose a project, contributing guide, license) are in `src/app/shared/links.ts`.
 - **Test fixtures** (`PROJECT_FIXTURES`, `STEWARD_FIXTURES`) and a `STUB_DATA_SERVICE` are in `src/app/data/test-fixtures.ts`.
 - **HTTP transfer cache** (auto-enabled via `provideClientHydration()`) embeds the SSG-time fetch responses into pre-rendered HTML, so client hydration needs no second fetch.
 - **Response headers:** `src/_headers` (copied into the build output) sets Cloudflare Pages headers. It marks `staging.zeplinko.org` and `zeplinko-site.pages.dev` as `noindex`; branch previews are `noindex` by default.
@@ -83,5 +84,6 @@ The repository uses **SHA-256 object IDs** (`git rev-parse --show-object-format`
 - **Per-route metadata**: each static route in `app-routing.module.ts` carries `data: { title, description }`. `AppComponent` listens for `NavigationEnd` and feeds `SeoService` (`src/app/shared/services/seo.service.ts`).
 - **Dynamic routes** set their metadata in their own component on `ngOnInit` using `SeoService.setMeta(...)`.
 - **Canonical URLs** always end in a slash, matching Cloudflare Pages' trailing-slash redirect and the sitemap.
+- **Filter state lives in the URL** (`/projects?status=incubating&q=json`), written with `replaceUrl: true` so filtering adds no history entries. Routes whose query parameters are filters set `data.canonicalIgnoresQuery: true`, so every filtered view shares the page's canonical (`https://zeplinko.org/projects/`). The filter logic is in `src/app/shared/utils/project-filter.ts`.
 - **JSON-LD structured data**: a single `<script id="json-ld" type="application/ld+json">` element in `src/index.html` is populated via `SeoService.setStructuredData(...)`. Routes other than `/` clear it.
 - **Default OG image**: `src/assets/og-image.png` (1200×630 PNG), wired into `index.html` and the SeoService default. It is added with the brand files before launch.
