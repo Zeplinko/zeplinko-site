@@ -1,3 +1,6 @@
 /
 /projects
 /foundation
+/security
+/code-of-conduct
+/privacy

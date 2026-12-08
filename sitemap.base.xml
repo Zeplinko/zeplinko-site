@@ -19,4 +19,19 @@
     <lastmod>2026-12-08T00:00:00+00:00</lastmod>
     <priority>0.80</priority>
   </url>
+  <url>
+    <loc>https://zeplinko.org/security/</loc>
+    <lastmod>2026-12-08T00:00:00+00:00</lastmod>
+    <priority>0.50</priority>
+  </url>
+  <url>
+    <loc>https://zeplinko.org/code-of-conduct/</loc>
+    <lastmod>2026-12-08T00:00:00+00:00</lastmod>
+    <priority>0.50</priority>
+  </url>
+  <url>
+    <loc>https://zeplinko.org/privacy/</loc>
+    <lastmod>2026-12-08T00:00:00+00:00</lastmod>
+    <priority>0.50</priority>
+  </url>
 </urlset>

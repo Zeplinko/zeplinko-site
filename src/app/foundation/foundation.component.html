@@ -92,9 +92,11 @@
           @if (isPlaceholderHandle(steward.github)) {
             <span>{{ steward.name }}</span>
           } @else {
-            <a [href]="'https://github.com/' + steward.github">{{
-              steward.name
-            }}</a>
+            <a
+              class="underline underline-offset-2"
+              [href]="'https://github.com/' + steward.github"
+              >{{ steward.name }}</a
+            >
           }
           @if (!last) {
             <span>, </span>

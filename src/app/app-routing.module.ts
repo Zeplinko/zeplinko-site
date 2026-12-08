@@ -36,6 +36,51 @@ export const routes: Routes = [
         'How Zeplinko is run: roles, the project lifecycle, releases, project websites, security, conduct and trademarks.',
     },
   },
+  {
+    path: 'security',
+    loadComponent: () =>
+      import('./policy-page/policy-page.component').then(
+        (m) => m.PolicyPageComponent,
+      ),
+    data: {
+      title: 'Security',
+      heading: 'Security policy',
+      description:
+        'How to report a vulnerability in a Zeplinko project privately, what happens next, and which versions get security fixes.',
+      source: '/assets/policies/security.md',
+      updated: '2026-12-08',
+    },
+  },
+  {
+    path: 'code-of-conduct',
+    loadComponent: () =>
+      import('./policy-page/policy-page.component').then(
+        (m) => m.PolicyPageComponent,
+      ),
+    data: {
+      title: 'Code of Conduct',
+      heading: 'Code of Conduct',
+      description:
+        'The Code of Conduct for every Zeplinko space, and how to report a concern.',
+      source: '/assets/policies/code-of-conduct.md',
+      updated: '2026-12-08',
+    },
+  },
+  {
+    path: 'privacy',
+    loadComponent: () =>
+      import('./policy-page/policy-page.component').then(
+        (m) => m.PolicyPageComponent,
+      ),
+    data: {
+      title: 'Privacy',
+      heading: 'Privacy policy',
+      description:
+        'zeplinko.org uses no analytics, no cookies and no third-party requests. What Cloudflare processes to host the site.',
+      source: '/assets/policies/privacy.md',
+      updated: '2026-12-08',
+    },
+  },
   // Keep last so dynamic routes can handle URLs without prerendered HTML.
   {
     path: '**',

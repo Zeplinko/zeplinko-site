@@ -11,6 +11,8 @@
  *   - a release date that is not an ISO date (YYYY-MM-DD)
  *   - a URL that is not https
  *   - a duplicated or malformed steward GitHub handle
+ *   - a policy route whose Markdown file is missing, or a Markdown file in
+ *     src/assets/policies that no route uses
  *
  * Warnings (printed, the build passes):
  *   - an Active project without a websiteUrl
@@ -34,6 +36,10 @@ const SRC_DIR = path.join(ROOT, "src");
 const DATA_DIR = path.join(SRC_DIR, "assets/data");
 const PROJECTS_JSON = path.join(DATA_DIR, "projects.json");
 const STEWARDS_JSON = path.join(DATA_DIR, "stewards.json");
+const ROUTING_TS = path.join(SRC_DIR, "app/app-routing.module.ts");
+const POLICIES_DIR = path.join(SRC_DIR, "assets/policies");
+// A policy route's data, e.g. source: '/assets/policies/security.md'
+const POLICY_SOURCE = /source:\s*['"]\/assets\/policies\/([^'"]+\.md)['"]/g;
 
 const STATUSES = ["active", "incubating", "attic"];
 const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -221,6 +227,33 @@ function validateStewards(errors) {
   return stewards.length;
 }
 
+// Every policy route in app-routing.module.ts must have its Markdown file, and
+// every Markdown file in src/assets/policies must belong to a route.
+function validatePolicies(errors) {
+  const routing = fs.readFileSync(ROUTING_TS, "utf8");
+  const used = new Set([...routing.matchAll(POLICY_SOURCE)].map((m) => m[1]));
+  const files = new Set(
+    fs.existsSync(POLICIES_DIR)
+      ? fs.readdirSync(POLICIES_DIR).filter((f) => f.endsWith(".md"))
+      : [],
+  );
+  for (const name of used) {
+    if (!files.has(name)) {
+      errors.push(
+        `app-routing.module.ts: policy source "${name}" has no file in src/assets/policies`,
+      );
+    }
+  }
+  for (const name of files) {
+    if (!used.has(name)) {
+      errors.push(
+        `src/assets/policies/${name}: no route uses this file (orphan)`,
+      );
+    }
+  }
+  return used.size;
+}
+
 function listFiles(dir, extensions) {
   if (!fs.existsSync(dir)) return [];
   return fs
@@ -254,6 +287,7 @@ function main() {
 
   const projectCount = validateProjects(errors, warnings);
   const stewardCount = validateStewards(errors);
+  const policyCount = validatePolicies(errors);
   if (strict) findPlaceholders(errors);
 
   for (const message of warnings) console.warn(`⚠ ${message}`);
@@ -264,7 +298,7 @@ function main() {
   }
 
   console.log(
-    `✓ content${strict ? " (strict)" : ""}: ${projectCount} project(s), ${stewardCount} steward(s)` +
+    `✓ content${strict ? " (strict)" : ""}: ${projectCount} project(s), ${stewardCount} steward(s), ${policyCount} policy page(s)` +
       (warnings.length ? `, ${warnings.length} warning(s)` : ""),
   );
 }
