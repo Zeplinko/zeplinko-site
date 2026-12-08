@@ -1,0 +1,25 @@
+:host {
+  @apply block;
+}
+
+// Section headings (36px; between the page H1 and the card title)
+.f-h2 {
+  @apply m-0 font-serif text-[30px] font-medium leading-[1.15] text-ink sm:text-[36px];
+}
+
+// Sections clear the top of the viewport when reached via a contents link
+.f-section {
+  @apply flex scroll-mt-6 flex-col gap-4;
+}
+
+.toc-link {
+  @apply text-ink-2 no-underline;
+
+  &:hover {
+    @apply text-ink underline;
+  }
+}
+
+.f-code {
+  @apply text-sm text-ink;
+}

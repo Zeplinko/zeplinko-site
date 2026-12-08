@@ -1,0 +1,278 @@
+<!-- Header band -->
+<div class="border-0 border-b border-solid border-rule bg-white">
+  <div
+    class="z-container flex flex-col gap-[18px] pb-12 pt-10 sm:pb-16 sm:pt-[72px]"
+  >
+    <p class="z-eyebrow">Foundation</p>
+    <h1 class="z-display max-w-[820px] sm:text-[56px]">How Zeplinko is run</h1>
+    <p class="z-lead max-w-[720px]">
+      Zeplinko gives small, useful open-source libraries a long-term home: a
+      shared name, shared release infrastructure and one set of rules. A project
+      can then outlive any one maintainer.
+    </p>
+  </div>
+</div>
+
+<div
+  class="z-container grid items-start gap-10 pb-16 pt-10 sm:pb-24 sm:pt-14 lg:grid-cols-[200px_minmax(0,760px)] lg:gap-14"
+>
+  <!-- Contents: sticky beside the article on wide screens -->
+  <nav
+    aria-labelledby="toc-h"
+    class="sticky top-6 hidden flex-col gap-2.5 text-[15px] lg:flex"
+  >
+    <span
+      id="toc-h"
+      class="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-muted"
+      >On this page</span
+    >
+    @for (entry of toc; track entry.id) {
+      <a class="toc-link" routerLink="/foundation" [fragment]="entry.id">{{
+        entry.label
+      }}</a>
+    }
+  </nav>
+
+  <article class="flex min-w-0 flex-col gap-14 sm:gap-16">
+    <!-- Contents: collapsible on narrower screens -->
+    <details
+      class="rounded-lg border border-solid border-rule bg-white px-5 py-4 lg:hidden"
+    >
+      <summary
+        class="cursor-pointer text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-2"
+      >
+        On this page
+      </summary>
+      <nav aria-label="On this page" class="flex flex-col gap-2.5 pt-3">
+        @for (entry of toc; track entry.id) {
+          <a class="toc-link" routerLink="/foundation" [fragment]="entry.id">{{
+            entry.label
+          }}</a>
+        }
+      </nav>
+    </details>
+
+    <section id="roles" class="f-section gap-5" aria-labelledby="roles-h">
+      <h2 id="roles-h" class="f-h2">Who does what</h2>
+      <div
+        class="grid gap-px overflow-hidden rounded-lg border border-solid border-rule bg-rule sm:grid-cols-2"
+      >
+        <div class="flex flex-col gap-1.5 bg-white p-6">
+          <h3 class="m-0 text-lg font-semibold">Contributors</h3>
+          <p class="m-0 text-ink-2">
+            Anyone who opens an issue, reviews a change or sends a pull request.
+          </p>
+        </div>
+        <div class="flex flex-col gap-1.5 bg-white p-6">
+          <h3 class="m-0 text-lg font-semibold">Committers</h3>
+          <p class="m-0 text-ink-2">
+            Can merge to a project's repository. Nominated by that project's
+            maintainers after sustained contributions.
+          </p>
+        </div>
+        <div class="flex flex-col gap-1.5 bg-white p-6">
+          <h3 class="m-0 text-lg font-semibold">Maintainers</h3>
+          <p class="m-0 text-ink-2">
+            The project team. They own the roadmap, vote on releases and new
+            committers, and answer security reports.
+          </p>
+        </div>
+        <div class="flex flex-col gap-1.5 bg-white p-6">
+          <h3 class="m-0 text-lg font-semibold">Stewards</h3>
+          <p class="m-0 text-ink-2">
+            Run the shared pieces: the GitHub org, the
+            <code class="f-code">org.zeplinko</code> namespace, signing keys and
+            zeplinko.org. They vote on new projects and stage changes.
+          </p>
+        </div>
+      </div>
+      <p class="m-0 text-[15px] text-ink-muted">
+        Current stewards:
+        @for (steward of stewards(); track steward.github; let last = $last) {
+          @if (isPlaceholderHandle(steward.github)) {
+            <span>{{ steward.name }}</span>
+          } @else {
+            <a [href]="'https://github.com/' + steward.github">{{
+              steward.name
+            }}</a>
+          }
+          @if (!last) {
+            <span>, </span>
+          }
+        }
+      </p>
+    </section>
+
+    <section id="lifecycle" class="f-section gap-5" aria-labelledby="life-h">
+      <h2 id="life-h" class="f-h2">Project lifecycle</h2>
+      <p class="m-0 text-ink-2">
+        Every project moves through the same stages. Stewards vote on each move,
+        and a project's status is shown on zeplinko.org and on its own site.
+      </p>
+
+      <!-- md and up: table -->
+      <div
+        class="hidden overflow-hidden rounded-lg border border-solid border-rule bg-white md:block"
+      >
+        <table class="w-full border-collapse text-left text-[15px]">
+          <thead>
+            <tr
+              class="bg-paper text-[13px] uppercase tracking-[0.06em] text-ink-2"
+            >
+              <th scope="col" class="w-[22%] px-5 py-3 font-semibold">Stage</th>
+              <th scope="col" class="px-5 py-3 font-semibold">To enter</th>
+              <th scope="col" class="px-5 py-3 font-semibold">
+                What the project gets
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (stage of lifecycle; track stage.name) {
+              <tr
+                class="border-0 border-t border-solid border-rule-light align-top"
+              >
+                <th scope="row" class="px-5 py-[18px] text-left font-normal">
+                  @if (stage.status) {
+                    <app-status-badge [status]="stage.status" />
+                  } @else {
+                    <span class="font-serif text-xl font-medium">{{
+                      stage.name
+                    }}</span>
+                  }
+                </th>
+                <td class="px-5 py-[18px] text-ink-2">{{ stage.enter }}</td>
+                <td class="px-5 py-[18px] text-ink-2">{{ stage.gets }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Below md: stacked rows -->
+      <dl
+        class="m-0 flex flex-col overflow-hidden rounded-lg border border-solid border-rule bg-white md:hidden"
+      >
+        @for (stage of lifecycle; track stage.name) {
+          <div
+            class="flex flex-col gap-2 border-0 border-t border-solid border-rule-light p-5 first:border-t-0"
+          >
+            <dt>
+              @if (stage.status) {
+                <app-status-badge [status]="stage.status" />
+              } @else {
+                <span class="font-serif text-xl font-medium">{{
+                  stage.name
+                }}</span>
+              }
+            </dt>
+            <dd class="m-0 text-[15px] text-ink-2">
+              <span class="font-semibold text-ink">To enter:</span>
+              {{ stage.enter }}
+            </dd>
+            <dd class="m-0 text-[15px] text-ink-2">
+              <span class="font-semibold text-ink">What the project gets:</span>
+              {{ stage.gets }}
+            </dd>
+          </div>
+        }
+      </dl>
+
+      <a class="z-link-arrow" [href]="proposalFormUrl"
+        >Open a project proposal →</a
+      >
+    </section>
+
+    <section id="releases" class="f-section" aria-labelledby="rel-h">
+      <h2 id="rel-h" class="f-h2">Releases</h2>
+      <ul class="m-0 flex flex-col gap-2.5 pl-5 text-ink-2">
+        <li>
+          Versions follow semantic versioning. Pre-releases use a
+          <code class="f-code">-BETAn</code> suffix, for example
+          <code class="f-code">1.3.2-BETA1</code>.
+        </li>
+        <li>
+          Artifacts are built by GitHub Actions, GPG-signed and published to
+          Maven Central under <code class="f-code">org.zeplinko</code>, with
+          sources and Javadoc jars.
+        </li>
+        <li>
+          Every release has a tag and release notes on GitHub. Deprecated APIs
+          stay for at least one minor version before removal.
+        </li>
+      </ul>
+    </section>
+
+    <section id="sites" class="f-section" aria-labelledby="sites-h">
+      <h2 id="sites-h" class="f-h2">Project websites</h2>
+      <p class="m-0 text-ink-2">
+        Each project publishes its own site at
+        <code class="f-code">&lt;project&gt;.zeplinko.org</code> from its own
+        repository, using any tool the team likes. Every project site must
+        include:
+      </p>
+      <ul class="m-0 grid list-none gap-x-8 gap-y-3 p-0 sm:grid-cols-2">
+        @for (item of checklist; track item) {
+          <li class="flex items-start gap-3">
+            <mat-icon
+              svgIcon="check"
+              aria-hidden="true"
+              class="mt-0.5 h-5 w-5 shrink-0 text-status-active-fg"
+            />
+            <span>{{ item }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section
+      id="security"
+      class="f-section rounded-lg border border-solid border-rule bg-white p-6 sm:p-8"
+      aria-labelledby="sec-h"
+    >
+      <h2 id="sec-h" class="f-h2">Security</h2>
+      <p class="m-0 text-ink-2">
+        Please report vulnerabilities privately. Don't open a public issue.
+      </p>
+      <ol class="m-0 flex flex-col gap-2 pl-5 text-ink-2">
+        <li>
+          Open the affected project's repository on GitHub and choose
+          <strong class="text-ink">Security › Report a vulnerability</strong>.
+        </li>
+        <li>
+          The maintainers acknowledge the report within [N] business days and
+          agree a disclosure date with you.
+        </li>
+        <li>
+          Fixes ship as patch releases for the latest minor version of each
+          Active project.
+        </li>
+      </ol>
+      <a class="z-link-arrow" routerLink="/security"
+        >Read the security policy →</a
+      >
+    </section>
+
+    <section id="conduct" class="f-section gap-3" aria-labelledby="conduct-h">
+      <h2 id="conduct-h" class="f-h2">Code of Conduct</h2>
+      <p class="m-0 text-ink-2">
+        All Zeplinko spaces, including repositories, discussions and events,
+        follow the Zeplinko Code of Conduct, based on the Contributor Covenant
+        2.1. Report concerns to [CONDUCT CONTACT]. Reports are handled by
+        stewards who aren't involved.
+      </p>
+      <a class="z-link-arrow" routerLink="/code-of-conduct"
+        >Read the Code of Conduct →</a
+      >
+    </section>
+
+    <section id="marks" class="f-section gap-3" aria-labelledby="marks-h">
+      <h2 id="marks-h" class="f-h2">Name and trademarks</h2>
+      <p class="m-0 text-ink-2">
+        “Zeplinko” and the Zeplinko mark identify projects that are run under
+        these rules. Forks and unrelated projects may describe themselves as
+        “based on Zeplinko Commons Lang Ext”, but may not use Zeplinko in their
+        own name or package namespace.
+      </p>
+    </section>
+  </article>
+</div>

@@ -16,7 +16,8 @@
  *   - an Active project without a websiteUrl
  *
  * With --strict, placeholder text such as "[ONE-LINE DESCRIPTION]" anywhere in
- * the data, templates or Markdown under src/ is an error too. CI runs strict
+ * the data, templates, component code or Markdown under src/ (specs excluded)
+ * is an error too. CI runs strict
  * mode only on PRs into production, so placeholders can sit on staging but
  * never ship.
  *
@@ -41,7 +42,7 @@ const GITHUB_HANDLE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
 // "[PLACEHOLDER]" or "[ONE-LINE DESCRIPTION: free text]": an upper-case label
 // in square brackets, optionally followed by a colon and any text.
 const PLACEHOLDER = /\[[A-Z][A-Z0-9 _-]*(?::[^\]]*)?\]/g;
-const STRICT_EXTENSIONS = new Set([".json", ".html", ".md"]);
+const STRICT_EXTENSIONS = new Set([".json", ".html", ".md", ".ts"]);
 
 const PROJECT_FIELDS = {
   id: "string",
@@ -227,6 +228,7 @@ function listFiles(dir, extensions) {
     .flatMap((entry) => {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) return listFiles(full, extensions);
+      if (entry.name.endsWith(".spec.ts")) return [];
       return extensions.has(path.extname(entry.name)) ? [full] : [];
     })
     .sort();
