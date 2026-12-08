@@ -1,0 +1,11 @@
+# Cloudflare Pages response headers. Rules match on the full URL, so these
+# apply only to the hosts named here, never to zeplinko.org itself.
+
+# Staging and the project's own pages.dev address must stay out of search
+# results. Branch previews (<hash>.zeplinko-site.pages.dev) are noindex by
+# default.
+https://staging.zeplinko.org/*
+  X-Robots-Tag: noindex
+
+https://zeplinko-site.pages.dev/*
+  X-Robots-Tag: noindex

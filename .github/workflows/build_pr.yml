@@ -1,0 +1,32 @@
+name: "Build PR"
+
+on:
+  pull_request:
+    branches:
+      - staging
+      - production
+      - "phase-*"
+
+jobs:
+  build-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      - name: Node Dependencies
+        run: npm ci
+
+      - name: Run Test
+        run: npm run test
+
+      - name: App Build
+        run: npm run build
