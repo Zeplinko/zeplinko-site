@@ -1,0 +1,75 @@
+<footer class="bg-night text-[15px] text-night-text">
+  <div
+    class="z-container flex flex-col gap-6 pb-10 pt-9 sm:gap-12 sm:pb-10 sm:pt-16"
+  >
+    <!-- Phone: one compact two-column grid of the key links -->
+    <ul
+      class="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-3 p-0 sm:hidden"
+      aria-label="Footer"
+    >
+      <li><a class="foot-link" routerLink="/foundation">Governance</a></li>
+      <li><a class="foot-link" routerLink="/projects">Projects</a></li>
+      <li><a class="foot-link" routerLink="/security">Security</a></li>
+      <li>
+        <a class="foot-link" routerLink="/code-of-conduct">Code of Conduct</a>
+      </li>
+      <li><a class="foot-link" [href]="licenseUrl">License</a></li>
+      <li><a class="foot-link" routerLink="/privacy">Privacy</a></li>
+    </ul>
+
+    <!-- Wider screens: brand and three link columns -->
+    <div class="hidden gap-8 sm:grid sm:grid-cols-2 lg:grid-cols-4">
+      <div class="flex flex-col gap-3">
+        <app-logo [inverse]="true" />
+        <span class="text-night-muted"
+          >Open-source libraries, run by independent teams.</span
+        >
+      </div>
+
+      <nav class="flex flex-col gap-2.5" aria-labelledby="foot-foundation">
+        <span id="foot-foundation" class="font-semibold text-white"
+          >Foundation</span
+        >
+        <a class="foot-link" routerLink="/foundation">About</a>
+        <a class="foot-link" routerLink="/foundation" fragment="roles"
+          >Governance</a
+        >
+        <a class="foot-link" routerLink="/foundation" fragment="lifecycle"
+          >Project lifecycle</a
+        >
+        <a class="foot-link" routerLink="/foundation" fragment="marks"
+          >Trademarks</a
+        >
+      </nav>
+
+      <nav class="flex flex-col gap-2.5" aria-labelledby="foot-projects">
+        <span id="foot-projects" class="font-semibold text-white"
+          >Projects</span
+        >
+        @for (project of projects(); track project.id) {
+          <a class="foot-link" [href]="project.websiteUrl ?? project.repoUrl">{{
+            project.name
+          }}</a>
+        }
+        <a class="foot-link" routerLink="/projects">All projects</a>
+      </nav>
+
+      <nav class="flex flex-col gap-2.5" aria-labelledby="foot-policies">
+        <span id="foot-policies" class="font-semibold text-white"
+          >Policies</span
+        >
+        <a class="foot-link" [href]="licenseUrl">License</a>
+        <a class="foot-link" routerLink="/security">Security</a>
+        <a class="foot-link" routerLink="/code-of-conduct">Code of Conduct</a>
+        <a class="foot-link" routerLink="/privacy">Privacy</a>
+      </nav>
+    </div>
+
+    <p
+      class="m-0 border-0 border-t border-solid border-night-rule pt-5 text-[13px] text-night-muted sm:pt-6 sm:text-sm"
+    >
+      © {{ year }} Zeplinko and contributors. Zeplinko projects are licensed
+      under the Apache License 2.0.
+    </p>
+  </div>
+</footer>

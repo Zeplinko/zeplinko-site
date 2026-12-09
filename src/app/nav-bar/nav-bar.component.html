@@ -1,0 +1,63 @@
+<header
+  class="relative z-50 border-0 border-b border-solid border-rule bg-white"
+  (document:keydown.escape)="closeAndFocus()"
+>
+  <div
+    class="z-container flex h-16 items-center justify-between gap-4 pr-3 sm:pr-8 md:h-auto md:py-4"
+  >
+    <a routerLink="/" class="text-ink hover:text-ink hover:no-underline">
+      <app-logo />
+    </a>
+
+    <nav aria-label="Main">
+      <button
+        #menuToggle
+        type="button"
+        class="flex h-11 w-11 items-center justify-center rounded-md border-0 bg-transparent text-ink md:hidden"
+        aria-controls="site-nav"
+        [attr.aria-expanded]="isOpen()"
+        [attr.aria-label]="isOpen() ? 'Close menu' : 'Open menu'"
+        (click)="toggle()"
+      >
+        <mat-icon [svgIcon]="isOpen() ? 'close' : 'menu'" aria-hidden="true" />
+      </button>
+
+      <ul
+        id="site-nav"
+        class="nav-list m-0 list-none p-0"
+        [class.is-open]="isOpen()"
+      >
+        @for (item of navItems; track item.name) {
+          <li>
+            @if (item.match) {
+              <a
+                class="nav-link"
+                [routerLink]="item.path"
+                routerLinkActive="active"
+                ariaCurrentWhenActive="page"
+                [routerLinkActiveOptions]="item.match"
+                >{{ item.name }}</a
+              >
+            } @else {
+              <a
+                class="nav-link"
+                [routerLink]="item.path"
+                [fragment]="item.fragment"
+                >{{ item.name }}</a
+              >
+            }
+          </li>
+        }
+        <li>
+          <a
+            class="z-btn-outline github-link"
+            href="https://github.com/Zeplinko"
+          >
+            <mat-icon svgIcon="code" aria-hidden="true" />
+            GitHub
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>

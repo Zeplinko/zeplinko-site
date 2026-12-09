@@ -1,15 +1,36 @@
 import { TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { Router, RouterModule } from '@angular/router';
+import { MatIconRegistry } from '@angular/material/icon';
+import { DomSanitizer } from '@angular/platform-browser';
 import { routes } from './app-routing.module';
+import { NavBarComponent } from './nav-bar/nav-bar.component';
+import { FooterComponent } from './shared/components/footer/footer.component';
+import { DataService } from './shared/services/data.service';
+import { STUB_DATA_SERVICE } from './data/test-fixtures';
+import { registerIcons } from './shared/icons';
 
 describe('AppComponent', () => {
-  beforeEach(() =>
+  beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterModule.forRoot(routes)],
+      imports: [RouterModule.forRoot(routes), NavBarComponent, FooterComponent],
       declarations: [AppComponent],
-    }),
-  );
+      providers: [{ provide: DataService, useValue: STUB_DATA_SERVICE }],
+    });
+    registerIcons(
+      TestBed.inject(MatIconRegistry),
+      TestBed.inject(DomSanitizer),
+    );
+  });
+
+  it('renders the site header and footer around the page', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('app-nav-bar header')).toBeTruthy();
+    expect(host.querySelector('main#main-content')).toBeTruthy();
+    expect(host.querySelector('app-footer footer')).toBeTruthy();
+  });
 
   it('should create the app', () => {
     const fixture = TestBed.createComponent(AppComponent);
