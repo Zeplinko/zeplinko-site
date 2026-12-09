@@ -1,0 +1,75 @@
+# AGENTS.md
+
+This file provides shared project guidance for coding agents working in this repository. `CLAUDE.md` is a relative symlink to this file.
+
+## Project Overview
+
+Angular 22 website for the Zeplinko open-source foundation at zeplinko.org, with Tailwind CSS 3 and Angular Material. Hosted on Cloudflare Pages. Uses **Static Site Generation (SSG)**: every route in `routes.txt` (generated at build time from `routes.base.txt` + content) is pre-rendered into a real `index.html` (output under `dist/zeplinko-site/browser/<route>/index.html`) for SEO, then hydrated client-side. The codebase also includes Express SSR support (`server.ts`); production serves the static pre-rendered output, and the SSR server is used to preview a build locally.
+
+## Commands
+
+- `npm start` — Dev server at localhost:4200
+- `npm run build` — Full build (registers git hooks, runs prettier check, validates content, generates `routes.txt` and `src/sitemap.xml`, then `ng build`)
+- `npm test` — Run tests headless (Karma + Jasmine, ChromeHeadless, no watch)
+- `npm run test-browser` — Run tests in interactive Chrome
+- `npx ng test --include='**/not-found/*.spec.ts'` — Run a single component's tests
+- `npm run prettier` — Auto-format all files
+- `npm run serve:ssr:zeplinko-site` — Serve the built `dist/` output at localhost:4000
+
+## Architecture
+
+**Module structure:** Root `AppModule` declares only `AppComponent`. All page components are **standalone components**.
+
+**Routing:** Defined in `app-routing.module.ts` — `/` (Home) and the `**` Page not found route. **All routes are lazy-loaded** via `loadComponent` so each page is its own JS chunk. Static routes carry `data: { title, description }` for SEO.
+
+**SSG / Pre-rendering:** `angular.json` configures `prerender: { routesFile: "routes.txt" }`. Both `routes.txt` and `src/sitemap.xml` are **generated at build time** from committed base files:
+
+- `scripts/build-routes.js` → `routes.txt` from `routes.base.txt` (+ content routes, none yet)
+- `scripts/build-sitemap.js` → `src/sitemap.xml` from `sitemap.base.xml` (+ content entries, none yet)
+
+Both outputs are gitignored. The build log says `Prerendered N static routes`. **When adding a new static route, add it to `app-routing.module.ts`, `routes.base.txt`, and `sitemap.base.xml`** — otherwise the route works at runtime but isn't pre-rendered or indexed, hurting SEO.
+
+**SSR (local preview only):** `server.ts` runs an Express server using Angular's `CommonEngine`. The SSR module is `app.module.server.ts`. Production hosting on Cloudflare uses the pre-rendered static output, not this server.
+
+**Styling:** Global styles in `src/styles.scss` combine Angular Material theming with Tailwind CSS. Components use Tailwind utility classes. Custom `primary` color defined via CSS variable in `tailwind.config.js`.
+
+**Responsive design:** All pages must work on both desktop and mobile. Use Tailwind responsive breakpoints (`sm:`, `md:`, `lg:`, `xl:`) — never build desktop-only layouts.
+
+## Commit Message Format
+
+Enforced by git hook (`.githooks/commit-msg`):
+
+```
+<type>: #<issue-id> | <description>
+```
+
+Types: `feature`, `fix`, `build`, `refactor`, `performance`, `docs`, `test`, `style`, `setup`
+
+Example: `feature: #14 | Initial project setup`
+
+## Branches and CI
+
+Work branches open PRs into `staging`; `staging` is released to `production` through a PR. Both branches only accept merge commits.
+
+GitHub Actions (`.github/workflows/build_pr.yml`) runs on PRs to `staging`/`production`, and to `phase-*` branches so stacked PRs are checked too: `npm ci` → `npm test` → `npm run build`. Node 24.19.0, read from `.nvmrc`.
+
+The repository uses **SHA-256 object IDs** (`git rev-parse --show-object-format` prints `sha256`). `actions/checkout` supports that only from v6.0.3, so the workflow uses `actions/checkout@v7`; older versions fail at checkout with `couldn't find remote ref <64-hex id>`.
+
+## Key Details
+
+- **Dependencies:** Use exact versions for direct dependencies and dev dependencies. Keep `package.json` and `package-lock.json` in sync when updating them; `.npmrc` saves exact versions for npm installs.
+- **Change detection:** All components use `OnPush`. Keep template-visible async state in signals or explicitly mark the component for checking, and replace object or array inputs when their values change.
+- **Dependency injection:** Use constructor injection for class dependencies in components and services. Use `@Inject(...)` for tokens such as `DOCUMENT` and `PLATFORM_ID`. Tests use `TestBed.inject(...)` to retrieve dependencies from the test injector.
+- Components use `takeUntilDestroyed()` pattern for RxJS subscription cleanup
+- Pre-rendering routes must be kept in sync across `routes.base.txt`, `app-routing.module.ts`, and `sitemap.base.xml`.
+- **Content data** lives in `src/assets/data`. `scripts/validate-content.js` runs before routes, the sitemap and `ng build`; for now it checks that every `.json` file parses.
+- **HTTP transfer cache** (auto-enabled via `provideClientHydration()`) embeds the SSG-time fetch responses into pre-rendered HTML, so client hydration needs no second fetch.
+- **Response headers:** `src/_headers` (copied into the build output) sets Cloudflare Pages headers. It marks `staging.zeplinko.org` and `zeplinko-site.pages.dev` as `noindex`; branch previews are `noindex` by default.
+
+## SEO
+
+- **Per-route metadata**: each static route in `app-routing.module.ts` carries `data: { title, description }`. `AppComponent` listens for `NavigationEnd` and feeds `SeoService` (`src/app/shared/services/seo.service.ts`).
+- **Dynamic routes** set their metadata in their own component on `ngOnInit` using `SeoService.setMeta(...)`.
+- **Canonical URLs** always end in a slash, matching Cloudflare Pages' trailing-slash redirect and the sitemap.
+- **JSON-LD structured data**: a single `<script id="json-ld" type="application/ld+json">` element in `src/index.html` is populated via `SeoService.setStructuredData(...)`. Routes other than `/` clear it.
+- **Default OG image**: `src/assets/og-image.png` (1200×630 PNG), wired into `index.html` and the SeoService default. It is added with the brand files before launch.
