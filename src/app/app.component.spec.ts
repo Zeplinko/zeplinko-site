@@ -57,6 +57,20 @@ describe('AppComponent', () => {
     ).toBe('https://zeplinko.org/');
   });
 
+  it('keeps one canonical URL for the filtered Projects directory', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/projects?status=incubating&q=json');
+    await fixture.whenStable();
+
+    expect(document.title).toBe('Projects · Zeplinko');
+    expect(
+      document.querySelector('link[rel="canonical"]')?.getAttribute('href'),
+    ).toBe('https://zeplinko.org/projects/');
+  });
+
   it('renders unknown paths and recovers to Home without retaining noindex', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();

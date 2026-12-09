@@ -1,11 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import {
-  FooterComponent,
-  LICENSE_URL,
-  footerProjects,
-} from './footer.component';
+import { FooterComponent, footerProjects } from './footer.component';
+import { LICENSE_URL } from '../../links';
 import { DataService } from '../../services/data.service';
 import {
   PROJECT_FIXTURES,
