@@ -1,0 +1,47 @@
+<aside
+  aria-labelledby="releases-h"
+  class="flex flex-col rounded-lg border border-solid border-rule bg-white p-5 sm:px-8 sm:py-7"
+>
+  <div
+    class="flex items-baseline justify-between gap-3 border-0 border-solid border-rule pb-3 sm:border-b sm:pb-4"
+  >
+    <h2
+      id="releases-h"
+      class="m-0 font-serif text-[22px] font-medium text-ink sm:text-2xl"
+    >
+      Latest releases
+    </h2>
+    <span class="hidden text-[13px] text-ink-muted sm:inline"
+      >Maven Central</span
+    >
+  </div>
+
+  <ul class="m-0 flex list-none flex-col p-0">
+    @for (project of projects; track project.id) {
+      <li
+        class="flex flex-col gap-1 border-0 border-t border-solid border-rule-light pt-3 sm:border-b sm:border-t-0 sm:py-[18px] sm:last:border-b-0 sm:last:pb-1"
+      >
+        <div class="flex justify-between gap-3">
+          <a class="release-link font-semibold text-ink" [href]="href(project)">
+            {{ project.name }}
+            <span class="text-cobalt">{{
+              project.latestRelease!.version
+            }}</span>
+          </a>
+          <span class="hidden shrink-0 text-sm text-ink-muted sm:inline">{{
+            project.latestRelease!.date | date: "MMM y"
+          }}</span>
+        </div>
+        <code class="hidden break-all text-ink-2 sm:block"
+          >{{ project.maven!.groupId }}:{{ project.maven!.artifactId }}</code
+        >
+      </li>
+    }
+  </ul>
+
+  <p
+    class="m-0 mt-4 hidden border-0 border-t border-solid border-rule pt-4 text-sm text-ink-muted sm:block"
+  >
+    Every artifact is GPG-signed and published under the Apache License 2.0.
+  </p>
+</aside>
