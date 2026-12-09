@@ -20,7 +20,7 @@ Angular 22 website for the Zeplinko open-source foundation at zeplinko.org, with
 
 **Module structure:** Root `AppModule` declares only `AppComponent`. All page components are **standalone components**.
 
-**Routing:** Defined in `app-routing.module.ts` — `/` (Home), `/projects` (directory) and the `**` Page not found route. **All routes are lazy-loaded** via `loadComponent` so each page is its own JS chunk. Static routes carry `data: { title, description }` for SEO.
+**Routing:** Defined in `app-routing.module.ts` — `/` (Home), `/projects` (directory), `/foundation` (governance; its section ids `roles`, `lifecycle`, `releases`, `sites`, `security`, `conduct`, `marks` are linked from other pages, so keep them stable) and the `**` Page not found route. **All routes are lazy-loaded** via `loadComponent` so each page is its own JS chunk. Static routes carry `data: { title, description }` for SEO.
 
 **SSG / Pre-rendering:** `angular.json` configures `prerender: { routesFile: "routes.txt" }`. Both `routes.txt` and `src/sitemap.xml` are **generated at build time** from committed base files:
 
@@ -73,7 +73,7 @@ The repository uses **SHA-256 object IDs** (`git rev-parse --show-object-format`
   - `stewards.json` — foundation stewards (`Steward`): `name` and GitHub `github` handle without `@`.
   - Lists such as latest releases, the Home grid and status counts are derived, never stored. The helpers are in `src/app/shared/utils/projects.ts` (`latestReleases`, `homeProjects`, `byStatusThenOrder`, `projectHref`). A project's name links to its `websiteUrl`, or its repository until the site is live.
 - **DataService** (`src/app/shared/services/data.service.ts`) exposes `projects$`, `stewards$` and `projectById(id)`. Each file is fetched once and cached via `shareReplay({ bufferSize: 1, refCount: false })`.
-- **Validation:** `scripts/validate-content.js` runs before routes, the sitemap and `ng build`. Errors fail the build: invalid JSON, missing/mistyped/unknown fields, duplicate or non-kebab ids, unknown statuses, `latestRelease` without `maven` (or the reverse), non-ISO dates, non-https URLs, bad steward handles. An Active project without a `websiteUrl` is a warning. `--strict` also fails on placeholder text like `[ONE-LINE DESCRIPTION]` in `src/**/*.{json,html,md}`; CI runs it only on PRs into `production`.
+- **Validation:** `scripts/validate-content.js` runs before routes, the sitemap and `ng build`. Errors fail the build: invalid JSON, missing/mistyped/unknown fields, duplicate or non-kebab ids, unknown statuses, `latestRelease` without `maven` (or the reverse), non-ISO dates, non-https URLs, bad steward handles. An Active project without a `websiteUrl` is a warning. `--strict` also fails on placeholder text like `[ONE-LINE DESCRIPTION]` or `[N]` in `src/**/*.{json,html,md,ts}` (specs excluded); CI runs it only on PRs into `production`.
 - **Links used on several pages** (Propose a project, contributing guide, license) are in `src/app/shared/links.ts`.
 - **Test fixtures** (`PROJECT_FIXTURES`, `STEWARD_FIXTURES`) and a `STUB_DATA_SERVICE` are in `src/app/data/test-fixtures.ts`.
 - **HTTP transfer cache** (auto-enabled via `provideClientHydration()`) embeds the SSG-time fetch responses into pre-rendered HTML, so client hydration needs no second fetch.
