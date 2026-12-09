@@ -20,7 +20,7 @@ Angular 22 website for the Zeplinko open-source foundation at zeplinko.org, with
 
 **Module structure:** Root `AppModule` declares only `AppComponent`. All page components are **standalone components**.
 
-**Routing:** Defined in `app-routing.module.ts` — `/` (Home), `/projects` (directory), `/foundation` (governance; its section ids `roles`, `lifecycle`, `releases`, `sites`, `security`, `conduct`, `marks` are linked from other pages, so keep them stable) and the `**` Page not found route. **All routes are lazy-loaded** via `loadComponent` so each page is its own JS chunk. Static routes carry `data: { title, description }` for SEO.
+**Routing:** Defined in `app-routing.module.ts` — `/` (Home), `/projects` (directory), `/foundation` (governance; its section ids `roles`, `lifecycle`, `releases`, `sites`, `security`, `conduct`, `marks` are linked from other pages, so keep them stable) the policy pages `/security`, `/code-of-conduct`, `/privacy`, and the `**` Page not found route. **All routes are lazy-loaded** via `loadComponent` so each page is its own JS chunk. Static routes carry `data: { title, description }` for SEO.
 
 **SSG / Pre-rendering:** `angular.json` configures `prerender: { routesFile: "routes.txt" }`. Both `routes.txt` and `src/sitemap.xml` are **generated at build time** from committed base files:
 
@@ -77,6 +77,9 @@ The repository uses **SHA-256 object IDs** (`git rev-parse --show-object-format`
 - **Links used on several pages** (Propose a project, contributing guide, license) are in `src/app/shared/links.ts`.
 - **Test fixtures** (`PROJECT_FIXTURES`, `STEWARD_FIXTURES`) and a `STUB_DATA_SERVICE` are in `src/app/data/test-fixtures.ts`.
 - **HTTP transfer cache** (auto-enabled via `provideClientHydration()`) embeds the SSG-time fetch responses into pre-rendered HTML, so client hydration needs no second fetch.
+- **Policy pages** share `PolicyPageComponent`. Each route's data is `{ title, heading, description, source, updated }`; `source` points at `src/assets/policies/<name>.md`, rendered by ngx-markdown (`<markdown [src]>`) and prerendered via the transfer cache. Update `updated` when a policy changes. `validate-content` fails if a route's Markdown file is missing or a file in `src/assets/policies` has no route.
+- **`src/.well-known/security.txt`** (RFC 9116) is copied to `/.well-known/`. Its `Expires` must stay less than a year ahead: renew it before 2027-11-30.
+- **ngx-markdown:** the development build externalises the unused `marked-katex-extension` import to work around [ngx-markdown's optional KaTeX import](https://github.com/jfcere/ngx-markdown/issues/681). Links inside `.markdown-body` are underlined so they don't rely on colour alone.
 - **Response headers:** `src/_headers` (copied into the build output) sets Cloudflare Pages headers. It marks `staging.zeplinko.org` and `zeplinko-site.pages.dev` as `noindex`; branch previews are `noindex` by default.
 
 ## SEO

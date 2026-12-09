@@ -207,6 +207,10 @@ $zeplinko-site-theme: mat.define-theme(
   strong {
     @apply font-semibold text-ink;
   }
+  // Links inside running text need more than colour to stand out (WCAG 1.4.1)
+  a {
+    @apply underline decoration-1 underline-offset-2;
+  }
   ul,
   ol {
     @apply my-4 pl-6;

@@ -33,6 +33,8 @@ export function app(): express.Express {
     express.static(browserDistFolder, {
       maxAge: '1y',
       index: 'index.html',
+      // Serve /.well-known/security.txt, as Cloudflare Pages does.
+      dotfiles: 'allow',
     }),
   );
 

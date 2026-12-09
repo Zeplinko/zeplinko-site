@@ -9,13 +9,20 @@ import { FooterComponent } from './shared/components/footer/footer.component';
 import { DataService } from './shared/services/data.service';
 import { STUB_DATA_SERVICE } from './data/test-fixtures';
 import { registerIcons } from './shared/icons';
+import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 describe('AppComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [RouterModule.forRoot(routes), NavBarComponent, FooterComponent],
       declarations: [AppComponent],
-      providers: [{ provide: DataService, useValue: STUB_DATA_SERVICE }],
+      providers: [
+        { provide: DataService, useValue: STUB_DATA_SERVICE },
+        // The policy pages fetch their Markdown over HttpClient.
+        provideHttpClient(withXhr()),
+        provideHttpClientTesting(),
+      ],
     });
     registerIcons(
       TestBed.inject(MatIconRegistry),
@@ -69,6 +76,44 @@ describe('AppComponent', () => {
     expect(
       document.querySelector('link[rel="canonical"]')?.getAttribute('href'),
     ).toBe('https://zeplinko.org/projects/');
+  });
+
+  for (const [path, title, description] of [
+    ['/security', 'Security · Zeplinko', 'How to report a vulnerability'],
+    ['/code-of-conduct', 'Code of Conduct · Zeplinko', 'The Code of Conduct'],
+    ['/privacy', 'Privacy · Zeplinko', 'no analytics, no cookies'],
+  ]) {
+    it(`gives ${path} its own title, description and canonical`, async () => {
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+      await TestBed.inject(Router).navigateByUrl(path);
+      await fixture.whenStable();
+
+      expect(document.title).toBe(title);
+      expect(
+        document
+          .querySelector('meta[name="description"]')
+          ?.getAttribute('content'),
+      ).toContain(description);
+      expect(
+        document.querySelector('link[rel="canonical"]')?.getAttribute('href'),
+      ).toBe(`https://zeplinko.org${path}/`);
+    });
+  }
+
+  it('still shows the 404 page below a policy page', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/security/anything');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector('app-not-found h1')?.textContent,
+    ).toContain('Page not found');
+    expect(
+      document.querySelector('meta[name="robots"]')?.getAttribute('content'),
+    ).toBe('noindex');
   });
 
   it('renders unknown paths and recovers to Home without retaining noindex', async () => {

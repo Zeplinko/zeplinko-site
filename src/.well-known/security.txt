@@ -1,0 +1,6 @@
+Contact: https://zeplinko.org/security/
+Contact: mailto:security@zeplinko.org
+Expires: 2027-11-30T23:59:59.000Z
+Policy: https://zeplinko.org/security/
+Canonical: https://zeplinko.org/.well-known/security.txt
+Preferred-Languages: en
