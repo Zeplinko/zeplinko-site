@@ -11,6 +11,7 @@
     "validate-content": "node scripts/validate-content.js",
     "build-routes": "node scripts/build-routes.js",
     "build-sitemap": "node scripts/build-sitemap.js",
+    "build-brand": "node scripts/build-brand.js",
     "test": "ng test --browsers ChromeHeadless --watch=false",
     "test-browser": "ng test",
     "serve:ssr:zeplinko-site": "node dist/zeplinko-site/server/server.mjs"

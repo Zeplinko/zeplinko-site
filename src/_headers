@@ -1,9 +1,20 @@
-# Cloudflare Pages response headers. Rules match on the full URL, so these
-# apply only to the hosts named here, never to zeplinko.org itself.
+# Cloudflare Pages response headers.
+
+# Every page and file. The CSP allows same-origin content only. Scripts and
+# styles still allow 'unsafe-inline': the prerendered pages carry Angular's
+# inline hydration script, and Angular's auto-CSP (script hashes) can't be
+# combined with SSR/prerendering.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), browsing-topics=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
 
 # Staging and the project's own pages.dev address must stay out of search
-# results. Branch previews (<hash>.zeplinko-site.pages.dev) are noindex by
-# default.
+# results. These rules match on the full URL, so they never apply to
+# zeplinko.org itself. Branch previews (<hash>.zeplinko-site.pages.dev) are
+# noindex by default.
 https://staging.zeplinko.org/*
   X-Robots-Tag: noindex
 
