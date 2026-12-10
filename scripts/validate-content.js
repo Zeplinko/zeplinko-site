@@ -13,6 +13,8 @@
  *   - a duplicated or malformed steward GitHub handle
  *   - a policy route whose Markdown file is missing, or a Markdown file in
  *     src/assets/policies that no route uses
+ *   - a mark drawn inline by LogoComponent whose shapes differ from
+ *     src/assets/brand/logo.svg, the single source of the logo
  *
  * Warnings (printed, the build passes):
  *   - an Active project without a websiteUrl
@@ -39,6 +41,14 @@ const STEWARDS_JSON = path.join(DATA_DIR, "stewards.json");
 const ROUTING_TS = path.join(SRC_DIR, "app/app-routing.module.ts");
 const POLICIES_DIR = path.join(SRC_DIR, "assets/policies");
 // A policy route's data, e.g. source: '/assets/policies/security.md'
+const LOGO_SVG = path.join(SRC_DIR, "assets/brand/logo.svg");
+const LOGO_TEMPLATE = path.join(
+  SRC_DIR,
+  "app/shared/components/logo/logo.component.html",
+);
+// The attributes that make up the mark's shape, in document order.
+const SHAPE_ATTRIBUTE =
+  /\b(viewBox|d|cx|cy|r|stroke-width|stroke-linejoin|stroke-linecap|fill-rule)="([^"]*)"/g;
 const POLICY_SOURCE = /source:\s*['"]\/assets\/policies\/([^'"]+\.md)['"]/g;
 
 const STATUSES = ["active", "incubating", "attic"];
@@ -254,6 +264,18 @@ function validatePolicies(errors) {
   return used.size;
 }
 
+function validateBrand(errors) {
+  const shape = (file) =>
+    [...fs.readFileSync(file, "utf8").matchAll(SHAPE_ATTRIBUTE)]
+      .map((m) => `${m[1]}=${m[2]}`)
+      .join(" ");
+  if (shape(LOGO_TEMPLATE) !== shape(LOGO_SVG)) {
+    errors.push(
+      `${path.relative(ROOT, LOGO_TEMPLATE)}: the inline mark differs from ${path.relative(ROOT, LOGO_SVG)}; copy its shapes across`,
+    );
+  }
+}
+
 function listFiles(dir, extensions) {
   if (!fs.existsSync(dir)) return [];
   return fs
@@ -288,6 +310,7 @@ function main() {
   const projectCount = validateProjects(errors, warnings);
   const stewardCount = validateStewards(errors);
   const policyCount = validatePolicies(errors);
+  validateBrand(errors);
   if (strict) findPlaceholders(errors);
 
   for (const message of warnings) console.warn(`⚠ ${message}`);

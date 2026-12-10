@@ -81,7 +81,19 @@ The repository uses **SHA-256 object IDs** (`git rev-parse --show-object-format`
 - **`src/.well-known/security.txt`** (RFC 9116) is copied to `/.well-known/`. Its `Expires` must stay less than a year ahead: renew it before 2027-11-30.
 - **ngx-markdown:** the development build externalises the unused `marked-katex-extension` import to work around [ngx-markdown's optional KaTeX import](https://github.com/jfcere/ngx-markdown/issues/681). Links inside `.markdown-body` are underlined so they don't rely on colour alone.
 - **Response headers:** `src/_headers` (copied into the build output) sets Cloudflare Pages headers: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` and a same-origin `Content-Security-Policy` on every path, plus `noindex` for `staging.zeplinko.org` and `zeplinko-site.pages.dev` (branch previews are `noindex` by default). The CSP keeps `'unsafe-inline'` for scripts because Angular's `security.autoCsp` can't be combined with SSR/prerendering. Anything that loads from another origin (analytics, fonts, embeds) needs a CSP change first. The local Express server doesn't apply `_headers`.
-- **Brand files** are generated from `src/assets/brand/logo.svg` by `npm run build-brand` (headless Chrome + macOS `sips`): `favicon.svg`, `apple-touch-icon.png`, `logo.png` (the Organization JSON-LD logo), `src/favicon.ico` and the 1200×630 `src/assets/og-image.png`. The outputs are committed; rerun the script when the logo changes. `LogoComponent` draws the same mark inline.
+- **The logo** is the single source for Zeplinko and its project sites. It has two drawings, both ink (`#12161D`) on a 100 × 100 grid:
+  - `src/assets/brand/logo.svg`, for 24 px and up: a Z whose line starts at an open ring and ends at a solid dot (a project arrives incubating and settles active). Below 24 px the ring closes up.
+  - `src/assets/brand/logo-small.svg`, for under 24 px: heavier, with both ends solid. Browser-tab icons use it.
+  - Colours: ink on light backgrounds, white on dark. The mark isn't drawn in other colours.
+  - Don't put the mark in a circle, cut or split its line, or pair it with orange or yellow. Similar Zs that do those things already belong to other brands (Zazzle, OpenZeppelin, Z.ai, Zeplin).
+- **Brand files** are generated from the two drawings by `npm run build-brand` (headless Chrome + macOS `sips`):
+  - `favicon.svg`: the small mark, which switches from ink to white in a dark browser theme
+  - `src/favicon.ico` (16 and 32 px): the small mark in white on an ink tile, since an .ico can't follow the theme
+  - `apple-touch-icon.png`: the large mark in white on an opaque ink square
+  - `logo.png`: the Organization JSON-LD logo
+  - the 1200×630 `src/assets/og-image.png`
+
+  The outputs are committed; rerun the script when either drawing changes. `LogoComponent` draws `logo.svg` inline, and `validate-content` fails the build if its shapes drift from the file.
 
 ## SEO
 
