@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * Regenerates the brand files from src/assets/brand/logo.svg (the mark):
+ * Regenerates the brand files from the two drawings of the mark:
+ * src/assets/brand/logo.svg (24 px and up) and logo-small.svg (below 24 px).
  *
- *   src/assets/brand/favicon.svg           the mark as is
- *   src/assets/brand/apple-touch-icon.png  180×180, opaque
+ *   src/assets/brand/favicon.svg           small mark, ink or white to match the browser's theme
+ *   src/assets/brand/apple-touch-icon.png  180×180, the mark in white on ink, opaque
  *   src/assets/brand/logo.png              512×512, the Organization JSON-LD logo
- *   src/favicon.ico                        16×16 and 32×32
+ *   src/favicon.ico                        16×16 and 32×32, small mark on an ink tile
  *   src/assets/og-image.png                1200×630 link-preview image
  *
  * Renders with headless Chrome (set CHROME_BIN, or it uses the default macOS
@@ -22,6 +23,7 @@ const { execFileSync } = require("node:child_process");
 const ROOT = path.resolve(__dirname, "..");
 const BRAND_DIR = path.join(ROOT, "src/assets/brand");
 const LOGO_SVG = path.join(BRAND_DIR, "logo.svg");
+const SMALL_SVG = path.join(BRAND_DIR, "logo-small.svg");
 const FONTS_DIR = path.join(ROOT, "src/assets/fonts");
 const CHROME =
   process.env.CHROME_BIN ||
@@ -34,7 +36,11 @@ const COBALT = "#1F4B8F";
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), "zeplinko-brand-"));
 const logo = fs.readFileSync(LOGO_SVG, "utf8");
-const logoDataUri = `data:image/svg+xml;base64,${Buffer.from(logo).toString("base64")}`;
+const small = fs.readFileSync(SMALL_SVG, "utf8");
+const dataUri = (svg) =>
+  `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+// The marks are drawn in ink only; other colours are swapped in here.
+const recolor = (svg, color) => svg.replaceAll(INK, color);
 
 /** Screenshots an HTML document at exactly width × height pixels. */
 function render(name, html, width, height, { transparent = false } = {}) {
@@ -62,9 +68,27 @@ function render(name, html, width, height, { transparent = false } = {}) {
   return fs.readFileSync(pngFile);
 }
 
-function iconHtml(size, background = "transparent") {
-  return `<!doctype html><html><body style="margin:0;background:${background}">
-<img src="${logoDataUri}" width="${size}" height="${size}" style="display:block"></body></html>`;
+/**
+ * The mark centred on a size × size square, drawn at `scale` of the side, on
+ * `background` with corners rounded by `radius` (a fraction of the side).
+ */
+function iconHtml(
+  size,
+  svg,
+  { background = "transparent", scale = 1, radius = 0 } = {},
+) {
+  const mark = Math.round(size * scale);
+  return `<!doctype html><html><body style="margin:0;background:transparent">
+<div style="width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;background:${background};border-radius:${radius * 100}%">
+<img src="${dataUri(svg)}" width="${mark}" height="${mark}" style="display:block"></div></body></html>`;
+}
+
+/** The small mark for browser tabs: ink in a light theme, white in a dark one. */
+function themedFavicon(svg) {
+  return recolor(svg, "currentColor").replace(
+    "</title>",
+    `</title>\n  <style>svg{color:${INK}}@media (prefers-color-scheme:dark){svg{color:#FFFFFF}}</style>`,
+  );
 }
 
 /** Packs PNG images into a .ico file (PNG-in-ICO, supported by every browser). */
@@ -107,7 +131,7 @@ p{margin:0;font-family:Newsreader,serif;font-weight:500;font-size:56px;line-heig
 .sub{font-size:30px;color:${INK_2}}
 .foot{display:flex;justify-content:space-between;align-items:baseline}
 </style></head><body>
-<div class="brand"><img src="${logoDataUri}" width="104" height="104"><span>Zeplinko</span></div>
+<div class="brand"><img src="${dataUri(logo)}" width="96" height="96"><span>Zeplinko</span></div>
 <p>A home for open-source libraries that are built to last.</p>
 <div class="foot"><span class="sub">The Zeplinko Foundation</span><span class="url">zeplinko.org</span></div>
 </body></html>`;
@@ -117,28 +141,50 @@ function main() {
   if (!fs.existsSync(CHROME)) {
     throw new Error(`Chrome not found at ${CHROME}; set CHROME_BIN`);
   }
-  fs.copyFileSync(LOGO_SVG, path.join(BRAND_DIR, "favicon.svg"));
+  fs.writeFileSync(path.join(BRAND_DIR, "favicon.svg"), themedFavicon(small));
 
   fs.writeFileSync(
     path.join(BRAND_DIR, "apple-touch-icon.png"),
     // iOS fills transparency with black and rounds the corners itself, so the
-    // icon is the mark on its own ink colour, edge to edge.
-    render("apple-touch-icon", iconHtml(180, INK), 180, 180),
+    // icon is the white mark on an opaque ink square.
+    render(
+      "apple-touch-icon",
+      iconHtml(180, recolor(logo, "#FFFFFF"), { background: INK, scale: 0.56 }),
+      180,
+      180,
+    ),
   );
-  const logoPng = path.join(BRAND_DIR, "logo.png");
   fs.writeFileSync(
-    logoPng,
-    render("logo", iconHtml(512), 512, 512, { transparent: true }),
+    path.join(BRAND_DIR, "logo.png"),
+    render("logo", iconHtml(512, logo, { scale: 0.86 }), 512, 512, {
+      transparent: true,
+    }),
   );
 
-  // Chrome stalls on windows this small, so scale the 512px render down with
-  // macOS's built-in sips instead.
+  // The .ico can't follow the browser's theme, so it keeps the ink tile, which
+  // shows on light and dark tabs. Chrome stalls on windows this small, so a
+  // 512px render is scaled down with macOS's built-in sips instead.
+  const tilePng = path.join(work, "favicon-512.png");
+  fs.writeFileSync(
+    tilePng,
+    render(
+      "favicon-tile",
+      iconHtml(512, recolor(small, "#FFFFFF"), {
+        background: INK,
+        scale: 0.6,
+        radius: 0.22,
+      }),
+      512,
+      512,
+      { transparent: true },
+    ),
+  );
   const ico = toIco(
     [16, 32].map((size) => {
       const out = path.join(work, `favicon-${size}.png`);
       execFileSync(
         "sips",
-        ["-z", `${size}`, `${size}`, logoPng, "--out", out],
+        ["-z", `${size}`, `${size}`, tilePng, "--out", out],
         {
           stdio: "ignore",
         },
@@ -154,7 +200,7 @@ function main() {
   );
 
   fs.rmSync(work, { recursive: true, force: true });
-  console.log("✓ brand files written from src/assets/brand/logo.svg");
+  console.log("✓ brand files written from logo.svg and logo-small.svg");
 }
 
 try {
