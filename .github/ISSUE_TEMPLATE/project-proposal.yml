@@ -1,0 +1,77 @@
+# The form behind "Open a project proposal" on zeplinko.org/foundation.
+# GitHub serves issue forms from the default branch (staging), and the link
+# in src/app/shared/links.ts names this file, so rename both together.
+name: Project proposal
+description: Propose a project for incubation at Zeplinko.
+title: "Proposal: "
+labels: ["proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for proposing a project. Please read the [project lifecycle](https://zeplinko.org/foundation/#lifecycle) first: it lists what a project needs to start incubating and to become Active.
+
+        The stewards review every proposal and reply in this issue.
+  - type: input
+    id: name
+    attributes:
+      label: Project name
+      description: Under Zeplinko it's written as "Zeplinko <Name>" on first use.
+      placeholder: Commons Lang Ext
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: What the project does
+      description: Its scope in a few sentences, and who it's for.
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Language and package registry
+      description: Where its releases are, or will be, published.
+      placeholder: Java, Maven Central
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License
+      description: An OSI-approved open-source license, as its SPDX identifier.
+      placeholder: Apache-2.0
+    validations:
+      required: true
+  - type: input
+    id: repository
+    attributes:
+      label: Current repository
+      description: Where the code lives today, if it exists yet.
+      placeholder: https://github.com/your-name/your-project
+  - type: textarea
+    id: maintainers
+    attributes:
+      label: Maintainers
+      description: The GitHub handle of everyone who will maintain the project, one per line. At least one is needed.
+      placeholder: "@your-handle"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it belongs in Zeplinko
+      description: What a long-term home under the Zeplinko name would give the project and its users.
+    validations:
+      required: true
+  - type: checkboxes
+    id: agreements
+    attributes:
+      label: Before you submit
+      options:
+        - label: The project is, or will be, released under an OSI-approved open-source license.
+          required: true
+        - label: If the proposal is accepted, the code moves to github.com/Zeplinko and follows the [project lifecycle](https://zeplinko.org/foundation/#lifecycle).
+          required: true
+        - label: The maintainers agree to follow the [Code of Conduct](https://zeplinko.org/code-of-conduct/).
+          required: true

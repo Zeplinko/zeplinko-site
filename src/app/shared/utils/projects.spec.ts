@@ -27,10 +27,11 @@ describe('project list helpers', () => {
       expect(result.map((p) => p.id)).toEqual(['newest', 'newer', 'mid']);
     });
 
-    it('leaves out projects without a release', () => {
+    it('leaves out projects without a release, and Attic projects', () => {
       const ids = latestReleases(PROJECT_FIXTURES, 10).map((p) => p.id);
       expect(ids).not.toContain('gamma-lib');
-      expect(ids.length).toBe(3);
+      expect(ids).not.toContain('delta-lib');
+      expect(ids.length).toBe(2);
     });
 
     it('breaks date ties by name', () => {

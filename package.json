@@ -13,6 +13,7 @@
     "build-sitemap": "node scripts/build-sitemap.js",
     "build-brand": "node scripts/build-brand.js",
     "test": "ng test --browsers ChromeHeadless --watch=false",
+    "test-scripts": "node --test scripts/validate-content.test.js",
     "test-browser": "ng test",
     "serve:ssr:zeplinko-site": "node dist/zeplinko-site/server/server.mjs"
   },

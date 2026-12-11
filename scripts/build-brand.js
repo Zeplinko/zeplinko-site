@@ -132,7 +132,7 @@ p{margin:0;font-family:Newsreader,serif;font-weight:500;font-size:56px;line-heig
 .foot{display:flex;justify-content:space-between;align-items:baseline}
 </style></head><body>
 <div class="brand"><img src="${dataUri(logo)}" width="96" height="96"><span>Zeplinko</span></div>
-<p>A home for open-source libraries that are built to last.</p>
+<p>A home for open-source projects that are built to last.</p>
 <div class="foot"><span class="sub">The Zeplinko Foundation</span><span class="url">zeplinko.org</span></div>
 </body></html>`;
 }

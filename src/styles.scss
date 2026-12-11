@@ -97,6 +97,18 @@ $zeplinko-site-theme: mat.define-theme(
     @apply outline outline-2 outline-offset-2 outline-cobalt;
   }
 
+  // Elements that take focus only from code (the main content after a
+  // navigation, a section a link jumps to) don't get a focus ring.
+  [tabindex="-1"]:focus {
+    @apply outline-none;
+  }
+
+  // Cobalt is too dark to see against the night footer, so focus there is
+  // drawn in white.
+  .bg-night :focus-visible {
+    @apply outline-white;
+  }
+
   h1,
   h2,
   h3 {
@@ -164,9 +176,25 @@ $zeplinko-site-theme: mat.define-theme(
     @apply border-ink text-ink no-underline;
   }
 
-  // "All projects →" style link; the arrow is part of the text
+  // "All projects" style link, followed by a .z-arrow
   .z-link-arrow {
     @apply font-semibold;
+  }
+
+  // The arrow after "All projects" and similar links: an SVG drawn in the
+  // text's own colour, so it follows hover. The bundled fonts have no "→"
+  // glyph, so a text arrow would come from a system font. Always aria-hidden.
+  .z-arrow {
+    @apply inline-block;
+    width: 0.85em;
+    height: 0.85em;
+    margin-left: 0.3em;
+    vertical-align: -0.08em;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 8h11M9.5 4l4 4-4 4'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 8h11M9.5 4l4 4-4 4'/%3E%3C/svg%3E")
+      center / contain no-repeat;
   }
 
   // Links on the dark footer

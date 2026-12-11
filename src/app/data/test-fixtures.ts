@@ -3,8 +3,9 @@ import { of } from 'rxjs';
 import { Project, Steward } from './interfaces';
 import { DataService } from '../shared/services/data.service';
 
-// Covers every status, a project with no release, and two projects whose
-// `order` differs from their array position.
+// Covers every status, a project with no release, a project outside Java
+// (Delta, on npm), and two projects whose `order` differs from their array
+// position.
 export const PROJECT_FIXTURES: Project[] = [
   {
     id: 'alpha-lib',
@@ -15,7 +16,7 @@ export const PROJECT_FIXTURES: Project[] = [
     language: 'Java',
     repoUrl: 'https://github.com/Zeplinko/alpha-lib',
     websiteUrl: 'https://alpha-lib.zeplinko.org',
-    maven: { groupId: 'org.zeplinko', artifactId: 'alpha-lib' },
+    package: { registry: 'Maven Central', name: 'org.zeplinko:alpha-lib' },
     latestRelease: { version: '2.0.0', date: '2026-06-01' },
     order: 2,
   },
@@ -27,7 +28,7 @@ export const PROJECT_FIXTURES: Project[] = [
     status: 'active',
     language: 'Java',
     repoUrl: 'https://github.com/Zeplinko/beta-lib',
-    maven: { groupId: 'org.zeplinko', artifactId: 'beta-lib' },
+    package: { registry: 'Maven Central', name: 'org.zeplinko:beta-lib' },
     latestRelease: { version: '1.4.0', date: '2026-08-15' },
     order: 1,
   },
@@ -47,9 +48,9 @@ export const PROJECT_FIXTURES: Project[] = [
     summary: 'Delta summary.',
     tagline: 'Delta tagline.',
     status: 'attic',
-    language: 'Java',
+    language: 'TypeScript',
     repoUrl: 'https://github.com/Zeplinko/delta-lib',
-    maven: { groupId: 'org.zeplinko', artifactId: 'delta-lib' },
+    package: { registry: 'npm', name: '@zeplinko/delta-lib' },
     latestRelease: { version: '0.9.0', date: '2024-03-10' },
     order: 1,
   },

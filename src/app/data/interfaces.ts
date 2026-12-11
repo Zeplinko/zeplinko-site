@@ -3,9 +3,10 @@
 
 export type ProjectStatus = 'active' | 'incubating' | 'attic';
 
-export interface MavenCoordinates {
-  groupId: string; // 'org.zeplinko'
-  artifactId: string; // 'commons-lang-ext'
+// Where a project's releases are published, in any language's registry.
+export interface PackageRef {
+  registry: string; // 'Maven Central', 'npm', 'PyPI'
+  name: string; // as that registry writes it: 'org.zeplinko:commons-lang-ext'
 }
 
 export interface ProjectRelease {
@@ -19,10 +20,10 @@ export interface Project {
   summary: string; // 1–2 sentences, Home cards
   tagline: string; // one line, directory and phone lists
   status: ProjectStatus;
-  language: string; // 'Java'
+  language: string; // 'Java', 'TypeScript'
   repoUrl: string;
   websiteUrl?: string; // set only once the site is live, so no dead links
-  maven?: MavenCoordinates;
+  package?: PackageRef;
   latestRelease?: ProjectRelease;
   order: number; // display order within a status
 }

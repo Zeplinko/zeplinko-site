@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { FooterComponent, footerProjects } from './footer.component';
-import { LICENSE_URL } from '../../links';
 import { DataService } from '../../services/data.service';
 import {
   PROJECT_FIXTURES,
@@ -33,9 +32,18 @@ describe('FooterComponent', () => {
     fixture.detectChanges();
   });
 
+  it('names the Foundation links after the sections they open', () => {
+    const foundation = 'nav[aria-labelledby="foot-foundation"]';
+    expect(hrefOf(foundation, 'How Zeplinko is run')).toBe('/foundation');
+    expect(hrefOf(foundation, 'Who does what')).toBe('/foundation#roles');
+    expect(hrefOf(foundation, 'Project lifecycle')).toBe(
+      '/foundation#lifecycle',
+    );
+    expect(hrefOf(foundation, 'Trademarks')).toBe('/foundation#marks');
+  });
+
   it('links every policy', () => {
     const policies = 'nav[aria-labelledby="foot-policies"]';
-    expect(hrefOf(policies, 'License')).toBe(LICENSE_URL);
     expect(hrefOf(policies, 'Security')).toBe('/security');
     expect(hrefOf(policies, 'Code of Conduct')).toBe('/code-of-conduct');
     expect(hrefOf(policies, 'Privacy')).toBe('/privacy');
@@ -59,8 +67,7 @@ describe('FooterComponent', () => {
 
   it('keeps the phone link grid in step with the policies', () => {
     const phone = 'ul[aria-label="Footer"]';
-    expect(hrefOf(phone, 'Governance')).toBe('/foundation');
-    expect(hrefOf(phone, 'License')).toBe(LICENSE_URL);
+    expect(hrefOf(phone, 'Foundation')).toBe('/foundation');
     expect(hrefOf(phone, 'Privacy')).toBe('/privacy');
   });
 
@@ -68,6 +75,11 @@ describe('FooterComponent', () => {
     expect(host.querySelector('p')?.textContent).toContain(
       `© ${new Date().getFullYear()} Zeplinko and contributors.`,
     );
+  });
+
+  it('names no single license, since projects may choose their own', () => {
+    expect(host.textContent).not.toContain('Apache');
+    expect(hrefOf('footer', 'License')).toBeUndefined();
   });
 
   describe('footerProjects', () => {

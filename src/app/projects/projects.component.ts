@@ -8,7 +8,7 @@ import {
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { Subject, debounceTime, filter } from 'rxjs';
 import { DataService } from '../shared/services/data.service';
 import { Project } from '../data/interfaces';
 import { StatusBadgeComponent } from '../shared/components/status-badge/status-badge.component';
@@ -54,6 +54,9 @@ export class ProjectsComponent {
   readonly searchText;
   readonly results;
   readonly counts;
+  // Counts without the search, so an empty result can tell an empty status
+  // apart from a search that found nothing in it.
+  readonly totals;
 
   constructor(
     data: DataService,
@@ -66,18 +69,29 @@ export class ProjectsComponent {
       initialValue: route.snapshot.queryParamMap,
     });
     this.status = computed(() => parseStatus(this.params().get('status')));
-    this.searchText = linkedSignal(() => this.params().get('q') ?? '');
+    // Keeps what the visitor typed while the URL holds the same search, so a
+    // space they just typed isn't trimmed away when the debounced URL arrives.
+    this.searchText = linkedSignal<string, string>({
+      source: () => this.params().get('q') ?? '',
+      computation: (q, previous) =>
+        previous !== undefined && previous.value.trim() === q
+          ? previous.value
+          : q,
+    });
     this.results = computed(() =>
       filterProjects(this.projects(), this.status(), this.searchText()),
     );
     this.counts = computed(() =>
       countByStatus(this.projects(), this.searchText()),
     );
+    this.totals = computed(() => countByStatus(this.projects(), ''));
 
     this.searchChanges
       .pipe(
         debounceTime(SEARCH_DEBOUNCE_MS),
-        distinctUntilChanged(),
+        // Compare with the URL, not the last value written: the URL may have
+        // changed since (the header's Projects link clears the search).
+        filter((q) => q !== (this.params().get('q') ?? '')),
         takeUntilDestroyed(destroyRef),
       )
       .subscribe((q) => this.writeUrl({ q }));
@@ -93,7 +107,9 @@ export class ProjectsComponent {
   }
 
   // Replaces the current history entry, so filtering never traps Back on this
-  // page. Defaults (status=all, empty q) are left out of the URL.
+  // page, and leaves the scroll position alone (the router would otherwise
+  // jump to the top on every filter click and search update). Defaults
+  // (status=all, empty q) are left out of the URL.
   private writeUrl(change: { status?: StatusFilter; q?: string }): void {
     const queryParams: Record<string, string | null> = {};
     if (change.status !== undefined) {
@@ -107,6 +123,7 @@ export class ProjectsComponent {
       queryParams,
       queryParamsHandling: 'merge',
       replaceUrl: true,
+      scroll: 'manual',
     });
   }
 }

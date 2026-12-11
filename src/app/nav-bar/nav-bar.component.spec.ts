@@ -98,21 +98,45 @@ describe('NavBarComponent', () => {
     expect(menuButton().getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('marks the current section with aria-current, including its sub-pages', async () => {
-    await router.navigateByUrl('/projects/alpha-lib?status=active');
+  it('marks the current section with aria-current, whatever its filters', async () => {
+    await router.navigateByUrl('/projects?status=active');
     fixture.detectChanges();
 
     expect(link('Projects').getAttribute('aria-current')).toBe('page');
     expect(link('Projects').classList).toContain('active');
     expect(link('Foundation').hasAttribute('aria-current')).toBeFalse();
-    // An in-page link on Home is never the current page.
-    await router.navigateByUrl('/');
-    fixture.detectChanges();
-    expect(link('Get involved').hasAttribute('aria-current')).toBeFalse();
   });
 
-  it('links Get involved to the Home section and GitHub to the org', () => {
-    expect(link('Get involved').getAttribute('href')).toBe('/#involved');
+  it('marks no section on a page under it, such as a 404', async () => {
+    await router.navigateByUrl('/projects/alpha-lib');
+    fixture.detectChanges();
+
+    expect(link('Projects').hasAttribute('aria-current')).toBeFalse();
+  });
+
+  it('closes the phone menu when focus moves out of the header, and locks the page scroll while open', () => {
+    menuButton().click();
+    fixture.detectChanges();
+    expect(document.body.classList).toContain('overflow-hidden');
+
+    const header: HTMLElement = fixture.nativeElement.querySelector('header');
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    header.dispatchEvent(
+      new FocusEvent('focusout', { relatedTarget: outside, bubbles: true }),
+    );
+    fixture.detectChanges();
+    outside.remove();
+
+    expect(list().classList).not.toContain('is-open');
+    expect(document.body.classList).not.toContain('overflow-hidden');
+  });
+
+  it('links the three sections and GitHub, with no Get involved tab', () => {
+    const names = Array.from(fixture.nativeElement.querySelectorAll('a'))
+      .map((a) => (a as HTMLElement).textContent?.trim())
+      .filter((name) => name !== 'Zeplinko');
+    expect(names).toEqual(['Projects', 'Foundation', 'Security', 'GitHub']);
     expect(link('GitHub').getAttribute('href')).toBe(
       'https://github.com/Zeplinko',
     );

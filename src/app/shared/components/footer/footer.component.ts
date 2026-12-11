@@ -5,7 +5,6 @@ import { map } from 'rxjs';
 import { LogoComponent } from '../logo/logo.component';
 import { DataService } from '../../services/data.service';
 import { Project } from '../../../data/interfaces';
-import { LICENSE_URL } from '../../links';
 
 /** The first three Active projects by display order. */
 export function footerProjects(projects: Project[]): Project[] {
@@ -22,8 +21,8 @@ export function footerProjects(projects: Project[]): Project[] {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FooterComponent {
-  readonly licenseUrl = LICENSE_URL;
-  // The build year in prerendered HTML; the client keeps it after hydration.
+  // The current year: the build year in prerendered HTML, then the visitor's
+  // own after hydration.
   readonly year = new Date().getFullYear();
   readonly projects;
 

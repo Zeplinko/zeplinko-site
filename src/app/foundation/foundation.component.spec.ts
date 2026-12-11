@@ -83,13 +83,27 @@ describe('FoundationComponent', () => {
       );
     });
 
+    it('ends the lifecycle with the proposal form in this repository', () => {
+      const link = host.querySelector<HTMLAnchorElement>('#lifecycle > a')!;
+      expect(link.textContent).toContain('Open a project proposal');
+      expect(link.getAttribute('href')).toBe(
+        'https://github.com/Zeplinko/zeplinko-site/issues/new?template=project-proposal.yml',
+      );
+    });
+
     it('links the short policy sections to their full pages', () => {
-      expect(host.querySelector('#security a')?.getAttribute('href')).toBe(
-        '/security',
-      );
-      expect(host.querySelector('#conduct a')?.getAttribute('href')).toBe(
-        '/code-of-conduct',
-      );
+      expect(
+        host.querySelector('#security a.z-link-arrow')?.getAttribute('href'),
+      ).toBe('/security');
+      expect(
+        host.querySelector('#conduct a.z-link-arrow')?.getAttribute('href'),
+      ).toBe('/code-of-conduct');
+    });
+
+    it('gives the conduct contact as an email link', () => {
+      expect(
+        host.querySelector('#conduct a[href^="mailto:"]')?.getAttribute('href'),
+      ).toBe('mailto:conduct@zeplinko.org');
     });
 
     it('shows the website checklist with check icons', () => {

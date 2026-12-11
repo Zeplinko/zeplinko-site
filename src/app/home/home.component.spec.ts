@@ -31,12 +31,13 @@ describe('HomeComponent', () => {
     expect(seo.setStructuredData).toHaveBeenCalledWith(ORGANIZATION_JSON_LD);
   });
 
-  it('shows the three newest releases', () => {
+  it('shows the newest releases, leaving out Attic projects', () => {
     const names = Array.from(
       host.querySelectorAll('app-latest-releases li a'),
     ).map((a) => a.firstChild?.textContent?.trim());
-    // Beta 2026-08-15, Alpha 2026-06-01, Delta (attic) 2024-03-10.
-    expect(names).toEqual(['Beta Lib', 'Alpha Lib', 'Delta Lib']);
+    // Beta 2026-08-15 and Alpha 2026-06-01; Delta (attic, 2024-03-10) is left
+    // out, and Gamma has no release.
+    expect(names).toEqual(['Beta Lib', 'Alpha Lib']);
   });
 
   it('hides Attic projects from the grid and the phone list', () => {
@@ -53,7 +54,7 @@ describe('HomeComponent', () => {
     expect(host.textContent).toContain('Your project here');
   });
 
-  it('has the #involved section the header links to', () => {
+  it('has the Get involved section', () => {
     const involved = host.querySelector('#involved');
     expect(involved).toBeTruthy();
     expect(involved?.querySelector('h2')?.textContent?.trim()).toBe(

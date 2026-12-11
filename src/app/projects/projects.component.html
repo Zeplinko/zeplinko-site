@@ -5,16 +5,16 @@
     <div class="flex max-w-[680px] flex-col gap-3.5">
       <h1 class="z-display sm:text-[56px] sm:leading-[1.05]">Projects</h1>
       <p class="m-0 text-[17px] text-ink-2 sm:text-lg">
-        Every Zeplinko project has its own team, repository and website. The
-        status shows where a project is in its lifecycle.
+        Every Zeplinko project has its own team and repository. The status shows
+        where a project is in its lifecycle.
       </p>
     </div>
     <a
       class="z-link-arrow"
       [routerLink]="propose.path"
       [fragment]="propose.fragment"
-      >Propose a project →</a
-    >
+      >Propose a project<span class="z-arrow" aria-hidden="true"></span
+    ></a>
   </div>
 
   <!-- Search and status filter -->
@@ -29,8 +29,8 @@
         id="project-search"
         type="search"
         autocomplete="off"
-        placeholder="Name, description or artifact"
-        class="h-11 rounded-md border border-solid border-rule-strong bg-white px-3.5 font-sans text-[15px] text-ink"
+        placeholder="Name, description or package"
+        class="h-11 rounded-md border border-solid border-ink-muted/75 bg-white px-3.5 font-sans text-[15px] text-ink"
         [value]="searchText()"
         (input)="onSearch($any($event.target).value)"
       />
@@ -83,9 +83,7 @@
             <th scope="col" class="px-4 py-3.5 font-semibold">
               Latest release
             </th>
-            <th scope="col" class="px-4 py-3.5 font-semibold">
-              Maven coordinates
-            </th>
+            <th scope="col" class="px-4 py-3.5 font-semibold">Package</th>
             <th scope="col" class="py-3.5 pl-4 pr-6 text-right font-semibold">
               Links
             </th>
@@ -125,10 +123,13 @@
                 }
               </td>
               <td class="px-4 py-6">
-                @if (project.maven; as maven) {
-                  <code class="break-words text-ink-2"
-                    >{{ maven.groupId }}:{{ maven.artifactId }}</code
-                  >
+                @if (project.package; as pkg) {
+                  <div class="flex flex-col gap-0.5">
+                    <code class="break-words text-ink-2">{{ pkg.name }}</code>
+                    <span class="text-sm text-ink-muted">{{
+                      pkg.registry
+                    }}</span>
+                  </div>
                 } @else {
                   <span aria-hidden="true">—</span>
                   <span class="sr-only">Not published yet</span>
@@ -137,13 +138,17 @@
               <td class="whitespace-nowrap py-6 pl-4 pr-6 text-right">
                 <div class="flex justify-end gap-4 font-semibold">
                   @if (project.websiteUrl) {
-                    <a [href]="project.websiteUrl"
+                    <a
+                      class="inline-flex min-h-[24px] items-center"
+                      [href]="project.websiteUrl"
                       >Website<span class="sr-only">
                         of {{ project.name }}</span
                       ></a
                     >
                   }
-                  <a [href]="project.repoUrl"
+                  <a
+                    class="inline-flex min-h-[24px] items-center"
+                    [href]="project.repoUrl"
                     >Source<span class="sr-only">
                       code of {{ project.name }}</span
                     ></a
@@ -183,13 +188,17 @@
               }
               <span class="ml-auto flex gap-4 font-semibold">
                 @if (project.websiteUrl) {
-                  <a [href]="project.websiteUrl"
+                  <a
+                    class="inline-flex min-h-[24px] items-center"
+                    [href]="project.websiteUrl"
                     >Website<span class="sr-only">
                       of {{ project.name }}</span
                     ></a
                   >
                 }
-                <a [href]="project.repoUrl"
+                <a
+                  class="inline-flex min-h-[24px] items-center"
+                  [href]="project.repoUrl"
                   >Source<span class="sr-only">
                     code of {{ project.name }}</span
                   ></a
@@ -203,9 +212,12 @@
       <div class="flex flex-col items-center gap-2 px-6 py-12 text-center">
         <span class="font-serif text-[22px] text-ink">No projects match</span>
         <span class="max-w-[440px] text-ink-muted">
-          @if (status() === "attic") {
+          @if (status() === "attic" && totals().attic === 0) {
             No projects are in the Attic. A project moves here when it no longer
             has active maintainers.
+          } @else if (status() === "incubating" && totals().incubating === 0) {
+            No projects are incubating right now. A project starts here once its
+            proposal is accepted.
           } @else {
             Try a different search or status.
           }
@@ -228,8 +240,8 @@
     <div class="flex flex-col items-start gap-2">
       <app-status-badge status="active" />
       <p class="m-0 text-ink-2">
-        Released on Maven Central, documented, with two or more maintainers.
-        Safe to depend on.
+        Released in its language's package registry, documented, with at least
+        one maintainer and a steward as backup. Safe to rely on.
       </p>
     </div>
     <div class="flex flex-col items-start gap-2">

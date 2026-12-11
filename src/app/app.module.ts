@@ -13,11 +13,13 @@ import { AppComponent } from './app.component';
 import { NavBarComponent } from './nav-bar/nav-bar.component';
 import { FooterComponent } from './shared/components/footer/footer.component';
 import { registerIcons } from './shared/icons';
+import { TRAILING_SLASH_URLS } from './shared/trailing-slash-urls';
 
 @NgModule({
   declarations: [AppComponent],
   imports: [BrowserModule, AppRoutingModule, NavBarComponent, FooterComponent],
   providers: [
+    TRAILING_SLASH_URLS,
     provideClientHydration(withNoIncrementalHydration()),
     provideHttpClient(withFetch()),
     provideAppInitializer(() =>

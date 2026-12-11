@@ -37,7 +37,7 @@ describe('SeoService', () => {
   it('should use the home title format when title is "Home"', () => {
     service.setMeta({ title: 'Home', description: 'd', url: '/' });
     expect(title.getTitle()).toBe(
-      'Zeplinko · Open-source libraries built to last',
+      'Zeplinko · Open-source projects built to last',
     );
   });
 
@@ -70,6 +70,25 @@ describe('SeoService', () => {
     expect(meta.getTag('name="robots"')).toBeNull();
   });
 
+  it('should drop the canonical link and og:url on noindex pages, and add them back after', () => {
+    const canonical = () =>
+      document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    service.setMeta({
+      title: 'Page not found',
+      description: 'd',
+      url: '/missing',
+      noindex: true,
+    });
+    expect(canonical()).toBeNull();
+    expect(meta.getTag('property="og:url"')).toBeNull();
+
+    service.setMeta({ title: 'Projects', description: 'd', url: '/projects' });
+    expect(canonical()?.href).toBe('https://zeplinko.org/projects/');
+    expect(meta.getTag('property="og:url"')?.content).toBe(
+      'https://zeplinko.org/projects/',
+    );
+  });
+
   it('should write JSON to the json-ld script element', () => {
     service.setStructuredData({
       '@context': 'https://schema.org',
@@ -79,11 +98,15 @@ describe('SeoService', () => {
     expect(el.textContent).toContain('"Organization"');
   });
 
-  it('should clear the json-ld script element when called with null', () => {
+  it('should remove the json-ld element when called with null, and add it back with data', () => {
     service.setStructuredData({ '@type': 'X' });
     service.setStructuredData(null);
+    expect(document.getElementById('json-ld')).toBeNull();
+
+    service.setStructuredData({ '@type': 'Organization' });
     const el = document.getElementById('json-ld')!;
-    expect(el.textContent).toBe('');
+    expect(el.getAttribute('type')).toBe('application/ld+json');
+    expect(el.textContent).toContain('"Organization"');
   });
 
   it('should make canonical URL absolute with trailing slash', () => {

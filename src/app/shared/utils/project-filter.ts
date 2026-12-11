@@ -21,18 +21,18 @@ export function parseStatus(value: string | null): StatusFilter {
 }
 
 /**
- * Case-insensitive match on the fields the directory shows: name, tagline and
- * Maven coordinates (`groupId:artifactId`). An empty query matches everything.
+ * Case-insensitive match on the fields the directory shows: name, tagline,
+ * package name and registry. An empty query matches everything.
  */
 export function matchesQuery(project: Project, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
-  const coordinates = project.maven
-    ? `${project.maven.groupId}:${project.maven.artifactId}`
-    : '';
-  return [project.name, project.tagline, coordinates].some((field) =>
-    field.toLowerCase().includes(q),
-  );
+  return [
+    project.name,
+    project.tagline,
+    project.package?.name ?? '',
+    project.package?.registry ?? '',
+  ].some((field) => field.toLowerCase().includes(q));
 }
 
 /** Projects with the given status that match the query, by status then name. */

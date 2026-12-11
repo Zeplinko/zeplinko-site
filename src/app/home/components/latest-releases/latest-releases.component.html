@@ -2,18 +2,13 @@
   aria-labelledby="releases-h"
   class="flex flex-col rounded-lg border border-solid border-rule bg-white p-5 sm:px-8 sm:py-7"
 >
-  <div
-    class="flex items-baseline justify-between gap-3 border-0 border-solid border-rule pb-3 sm:border-b sm:pb-4"
-  >
+  <div class="border-0 border-solid border-rule pb-3 sm:border-b sm:pb-4">
     <h2
       id="releases-h"
       class="m-0 font-serif text-[22px] font-medium text-ink sm:text-2xl"
     >
       Latest releases
     </h2>
-    <span class="hidden text-[13px] text-ink-muted sm:inline"
-      >Maven Central</span
-    >
   </div>
 
   <ul class="m-0 flex list-none flex-col p-0">
@@ -32,9 +27,12 @@
             project.latestRelease!.date | date: "MMM y"
           }}</span>
         </div>
-        <code class="hidden break-all text-ink-2 sm:block"
-          >{{ project.maven!.groupId }}:{{ project.maven!.artifactId }}</code
-        >
+        <p class="m-0 hidden text-ink-2 sm:block">
+          <code class="break-all">{{ project.package!.name }}</code>
+          <span class="text-sm text-ink-muted">
+            on {{ project.package!.registry }}</span
+          >
+        </p>
       </li>
     }
   </ul>
@@ -42,6 +40,7 @@
   <p
     class="m-0 mt-4 hidden border-0 border-t border-solid border-rule pt-4 text-sm text-ink-muted sm:block"
   >
-    Every artifact is GPG-signed and published under the Apache License 2.0.
+    Every release is built in CI and signed. Each project's license is in its
+    repository.
   </p>
 </aside>

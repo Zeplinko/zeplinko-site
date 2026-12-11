@@ -5,12 +5,12 @@
   <div class="flex flex-col gap-[18px] sm:gap-6">
     <p class="z-eyebrow">The Zeplinko Foundation</p>
     <h1 class="z-display">
-      A home for open-source libraries that are built to last.
+      A home for open-source projects that are built to last.
     </h1>
     <p class="z-lead max-w-[34em]">
       Zeplinko hosts independent open-source projects under one roof. Each
-      project has its own maintainers and its own website, and every project
-      follows the same rules for licensing, releases and security.
+      project has its own maintainers and repository, and every project follows
+      the same rules for licensing, releases and security.
     </p>
     <div
       class="flex flex-col gap-3 pt-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6 sm:pt-2"
@@ -20,8 +20,11 @@
         [routerLink]="propose.path"
         [fragment]="propose.fragment"
         class="flex min-h-[48px] items-center justify-center rounded-md border border-solid border-rule-strong bg-white font-semibold text-ink sm:min-h-0 sm:border-0 sm:bg-transparent sm:text-cobalt"
-        >Propose a project<span class="hidden sm:inline">&nbsp;→</span></a
-      >
+        >Propose a project<span
+          class="z-arrow hidden sm:inline-block"
+          aria-hidden="true"
+        ></span
+      ></a>
     </div>
   </div>
 
@@ -38,19 +41,17 @@
       <div class="flex max-w-[640px] flex-col gap-2.5">
         <h2 id="projects-h" class="z-section-title">Projects</h2>
         <p class="m-0 hidden text-[17px] text-ink-2 sm:block">
-          Each project is run by its own team, with its own repository, release
-          schedule and website.
+          Each project is run by its own team, with its own repository and
+          release schedule.
         </p>
       </div>
       <a routerLink="/projects" class="z-link-arrow hidden sm:inline"
-        >All projects →</a
-      >
+        >All projects<span class="z-arrow" aria-hidden="true"></span
+      ></a>
     </div>
 
     <!-- Wider screens: cards, ending with an invitation -->
-    <div
-      class="hidden gap-6 sm:grid sm:grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))]"
-    >
+    <div class="hidden gap-6 sm:grid md:grid-cols-2">
       @for (project of gridProjects(); track project.id) {
         <app-project-card [project]="project" />
       }
@@ -63,10 +64,12 @@
           >Your project here</span
         >
         <span class="text-ink-2"
-          >Have a library that needs a long-term home? Read how incubation
+          >Have a project that needs a long-term home? Read how incubation
           works.</span
         >
-        <span class="font-semibold text-cobalt">Propose a project →</span>
+        <span class="font-semibold text-cobalt"
+          >Propose a project<span class="z-arrow" aria-hidden="true"></span
+        ></span>
       </a>
     </div>
 
@@ -89,7 +92,9 @@
         </li>
       }
     </ul>
-    <a routerLink="/projects" class="z-link-arrow sm:hidden">All projects →</a>
+    <a routerLink="/projects" class="z-link-arrow sm:hidden"
+      >All projects<span class="z-arrow" aria-hidden="true"></span
+    ></a>
   </div>
 </section>
 
@@ -105,8 +110,8 @@
       keys, the website and the rules. Each project's team looks after its code.
     </p>
     <a routerLink="/foundation" class="z-link-arrow hidden sm:inline"
-      >Read the governance model →</a
-    >
+      >Read the governance model<span class="z-arrow" aria-hidden="true"></span
+    ></a>
   </div>
   <ol class="m-0 flex list-none flex-col p-0">
     @for (
@@ -117,11 +122,11 @@
         },
         {
           title: "One release standard",
-          text: "Apache License 2.0, signed artifacts on Maven Central, CI on every pull request and a public changelog, for every project.",
+          text: "An open-source license, CI on every pull request, and signed releases with release notes, published to each language's standard package registry.",
         },
         {
           title: "A clear path from idea to stable",
-          text: "New projects start in incubation. They become Active once they have a release, documentation and at least two maintainers.",
+          text: "New projects start in incubation. They become Active once they have a release, documentation and a committed maintainer, with a steward as backup.",
         },
       ];
       track point.title;
@@ -143,8 +148,8 @@
     }
   </ol>
   <a routerLink="/foundation" class="z-link-arrow sm:hidden"
-    >Read the governance model →</a
-  >
+    >Read the governance model<span class="z-arrow" aria-hidden="true"></span
+  ></a>
 </section>
 
 <!-- Project lifecycle -->
@@ -172,7 +177,7 @@
           {
             name: "Active",
             colour: "text-status-active-fg",
-            text: "Releases on Maven Central, published docs, two or more maintainers and a security contact.",
+            text: "Releases in its language's package registry, documentation, at least one maintainer with a steward as backup, and a security contact.",
           },
           {
             name: "Attic",
@@ -210,10 +215,12 @@
     >
       <h3 class="z-item-title">Contribute</h3>
       <p class="m-0 text-ink-2">
-        Every repository has a contributing guide and issues labelled for
-        first-time contributors.
+        Every repository follows the same contributing guide. Pick an open
+        issue, or open one to talk a change through first.
       </p>
-      <a class="z-link-arrow" [href]="contributingUrl">Contributing guide →</a>
+      <a class="z-link-arrow" [href]="contributingUrl"
+        >Contributing guide<span class="z-arrow" aria-hidden="true"></span
+      ></a>
     </div>
     <div
       class="flex flex-col gap-2.5 border-0 border-t border-solid border-ink pt-5"
@@ -223,22 +230,24 @@
         Report it privately through the affected project's GitHub security
         advisories. Please don't open a public issue.
       </p>
-      <a class="z-link-arrow" routerLink="/security">Security policy →</a>
+      <a class="z-link-arrow" routerLink="/security"
+        >Security policy<span class="z-arrow" aria-hidden="true"></span
+      ></a>
     </div>
     <div
       class="flex flex-col gap-2.5 border-0 border-t border-solid border-ink pt-5"
     >
       <h3 class="z-item-title">Propose a project</h3>
       <p class="m-0 text-ink-2">
-        Bring a library with an Apache-compatible license and at least one
-        committed maintainer.
+        Bring a project with an OSI-approved open-source license and at least
+        one committed maintainer.
       </p>
       <a
         class="z-link-arrow"
         [routerLink]="propose.path"
         [fragment]="propose.fragment"
-        >How incubation works →</a
-      >
+        >How incubation works<span class="z-arrow" aria-hidden="true"></span
+      ></a>
     </div>
   </div>
 </section>
