@@ -1,0 +1,24 @@
+# Changes to anything that runs in CI, decides what ships, or sets how the
+# site is served need a review from the maintainers. Owners are a team, not
+# named people, so joining or leaving needs no change here.
+#
+# For GitHub to accept the team as a code owner, it must be visible and have
+# write access to this repository. The branch rules require a code owner's
+# approval for these paths.
+
+# Workflows, this file and the rest of .github
+/.github/ @Zeplinko/zeplinko-maintainers
+
+# The build and the scripts it runs
+/build.sh @Zeplinko/zeplinko-maintainers
+/register-git-hooks.sh @Zeplinko/zeplinko-maintainers
+/scripts/ @Zeplinko/zeplinko-maintainers
+/angular.json @Zeplinko/zeplinko-maintainers
+
+# Dependencies, which run during the build
+/package.json @Zeplinko/zeplinko-maintainers
+/package-lock.json @Zeplinko/zeplinko-maintainers
+/.npmrc @Zeplinko/zeplinko-maintainers
+
+# Response headers, including the content security policy
+/src/_headers @Zeplinko/zeplinko-maintainers

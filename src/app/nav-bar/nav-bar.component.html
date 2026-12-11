@@ -1,6 +1,7 @@
 <header
   class="relative z-50 border-0 border-b border-solid border-rule bg-white"
   (document:keydown.escape)="closeAndFocus()"
+  (focusout)="onFocusOut($event)"
 >
   <div
     class="z-container flex h-16 items-center justify-between gap-4 pr-3 sm:pr-8 md:h-auto md:py-4"
@@ -29,23 +30,14 @@
       >
         @for (item of navItems; track item.name) {
           <li>
-            @if (item.match) {
-              <a
-                class="nav-link"
-                [routerLink]="item.path"
-                routerLinkActive="active"
-                ariaCurrentWhenActive="page"
-                [routerLinkActiveOptions]="item.match"
-                >{{ item.name }}</a
-              >
-            } @else {
-              <a
-                class="nav-link"
-                [routerLink]="item.path"
-                [fragment]="item.fragment"
-                >{{ item.name }}</a
-              >
-            }
+            <a
+              class="nav-link"
+              [routerLink]="item.path"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="sectionMatch"
+              >{{ item.name }}</a
+            >
           </li>
         }
         <li>

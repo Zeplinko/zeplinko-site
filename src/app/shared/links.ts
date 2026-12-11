@@ -1,14 +1,15 @@
 // Links used on more than one page.
 
-// Until the proposals repository exists, "Propose a project" explains the
-// lifecycle on the Foundation page.
+// "Propose a project" opens the lifecycle on the Foundation page first: it
+// says what a project needs, and ends with the proposal form below.
 export const PROPOSE_LINK = { path: '/foundation', fragment: 'lifecycle' };
 
-// The project-proposal issue form, once the Zeplinko/.github repository holds it.
+// The project-proposal issue form in this repository
+// (.github/ISSUE_TEMPLATE/project-proposal.yml). Rename both together.
 export const PROPOSAL_FORM_URL =
-  'https://github.com/Zeplinko/.github/issues/new/choose';
+  'https://github.com/Zeplinko/zeplinko-site/issues/new?template=project-proposal.yml';
 
+// The org-wide default contributing guide, from the Zeplinko/.github repository.
+// HEAD follows that repository's default branch, whatever it is called.
 export const CONTRIBUTING_URL =
-  'https://github.com/Zeplinko/.github/blob/main/CONTRIBUTING.md';
-
-export const LICENSE_URL = 'https://www.apache.org/licenses/LICENSE-2.0';
+  'https://github.com/Zeplinko/.github/blob/HEAD/CONTRIBUTING.md';

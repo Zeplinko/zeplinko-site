@@ -25,10 +25,14 @@ export function byStatusThenName(a: Project, b: Project): number {
   );
 }
 
-/** Projects with a release, newest first (ties by name), at most `limit`. */
+/**
+ * Projects with a release, newest first (ties by name), at most `limit`.
+ * Attic projects are left out, as on the Home grid: their releases aren't
+ * ones to promote.
+ */
 export function latestReleases(projects: Project[], limit = 3): Project[] {
   return projects
-    .filter((p) => p.latestRelease !== undefined)
+    .filter((p) => p.latestRelease !== undefined && p.status !== 'attic')
     .sort(
       (a, b) =>
         b.latestRelease!.date.localeCompare(a.latestRelease!.date) ||

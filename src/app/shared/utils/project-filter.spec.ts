@@ -45,12 +45,19 @@ describe('project filter', () => {
   });
 
   describe('matchesQuery', () => {
-    const [alpha, , gamma] = PROJECT_FIXTURES;
+    const [alpha, , gamma, delta] = PROJECT_FIXTURES;
 
-    it('matches the name, tagline and coordinates, case-insensitively', () => {
+    it('matches the name, tagline and package, case-insensitively', () => {
       expect(matchesQuery(alpha, 'ALPHA lib')).toBeTrue();
       expect(matchesQuery(alpha, 'alpha tagline')).toBeTrue();
       expect(matchesQuery(alpha, 'org.zeplinko:alpha')).toBeTrue();
+    });
+
+    it('matches the registry, for packages in any language', () => {
+      expect(matchesQuery(alpha, 'maven central')).toBeTrue();
+      expect(matchesQuery(delta, 'npm')).toBeTrue();
+      expect(matchesQuery(delta, '@zeplinko/delta')).toBeTrue();
+      expect(matchesQuery(alpha, 'npm')).toBeFalse();
     });
 
     it('does not match the summary, which the directory does not show', () => {
@@ -63,7 +70,7 @@ describe('project filter', () => {
       expect(matchesQuery(gamma, '   ')).toBeTrue();
     });
 
-    it('handles projects without coordinates', () => {
+    it('handles projects without a package', () => {
       expect(matchesQuery(gamma, 'org.zeplinko')).toBeFalse();
       expect(matchesQuery(gamma, 'gamma')).toBeTrue();
     });
@@ -81,10 +88,10 @@ describe('project filter', () => {
 
     it('counts only what the query matches', () => {
       expect(countByStatus(PROJECT_FIXTURES, 'org.zeplinko')).toEqual({
-        all: 3,
+        all: 2,
         active: 2,
         incubating: 0,
-        attic: 1,
+        attic: 0,
       });
     });
   });

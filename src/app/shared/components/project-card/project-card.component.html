@@ -29,11 +29,15 @@
     }}</span>
     <span class="ml-auto flex gap-5">
       @if (project.websiteUrl) {
-        <a class="font-semibold" [href]="project.websiteUrl"
+        <a
+          class="inline-flex min-h-[24px] items-center font-semibold"
+          [href]="project.websiteUrl"
           >Website<span class="sr-only"> of {{ project.name }}</span></a
         >
       }
-      <a class="font-semibold" [href]="project.repoUrl"
+      <a
+        class="inline-flex min-h-[24px] items-center font-semibold"
+        [href]="project.repoUrl"
         >Source<span class="sr-only"> code of {{ project.name }}</span></a
       >
     </span>

@@ -31,41 +31,40 @@ export interface LifecycleStage {
   gets: string;
 }
 
-// The bracketed N values are governance numbers still to be decided;
-// validate-content --strict fails on them, so they can't reach production.
+// The numbers here (review days, months before the Attic) are governance
+// rules: change them together with the Foundation page and the policies.
 export const LIFECYCLE: LifecycleStage[] = [
   {
     name: 'Proposal',
     enter: 'A proposal naming the scope, license and at least one maintainer',
-    gets: 'A steward review within [N] days',
+    gets: 'A steward review within 14 days',
   },
   {
     name: 'Incubating',
     status: 'incubating',
     enter:
-      'Accepted proposal, Apache-2.0 compatible license, code moved to github.com/Zeplinko',
-    gets: 'Repository, CI templates, beta releases under org.zeplinko, a subdomain',
+      'Accepted proposal, an OSI-approved open-source license, code moved to github.com/Zeplinko',
+    gets: 'Repository, CI templates, beta releases under the Zeplinko name, a subdomain',
   },
   {
     name: 'Active',
     status: 'active',
     enter:
-      'A release on Maven Central, a live docs site, two or more maintainers, a SECURITY.md',
-    gets: 'Stable releases signed with the Zeplinko key, a listing as Active',
+      "A release in its language's package registry, documentation (a README or a docs site), at least one maintainer with a steward as backup, a SECURITY.md",
+    gets: 'Stable releases and a listing as Active',
   },
   {
     name: 'Attic',
     status: 'attic',
-    enter:
-      'No maintainer activity for [N] months (12 suggested), or the team asks',
-    gets: 'An archived repository, and a banner on its site pointing to alternatives',
+    enter: 'No maintainer activity for 12 months, or the team asks',
+    gets: 'An archived repository, and a notice pointing to alternatives',
   },
 ];
 
 export const SITE_CHECKLIST: string[] = [
   'The “A Zeplinko project” bar, linking to zeplinko.org',
-  'Maven coordinates and the latest version on the homepage',
-  'Links to Javadoc, source and release notes',
+  'How to install it and the latest version on the homepage',
+  'Links to the API reference, source and release notes',
   'Footer links: License, Security, Code of Conduct, Privacy',
   'An Incubating badge while the project is incubating',
   'The project name written as “Zeplinko <Name>” on first use',

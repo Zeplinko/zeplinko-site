@@ -13,13 +13,7 @@ export function app(): express.Express {
   const indexHtml = join(serverDistFolder, 'index.server.html');
 
   const commonEngine = new CommonEngine({
-    allowedHosts: [
-      'zeplinko.org',
-      'staging.zeplinko.org',
-      'localhost',
-      '127.0.0.1',
-      '[::1]',
-    ],
+    allowedHosts: ['zeplinko.org', 'localhost', '127.0.0.1', '[::1]'],
   });
 
   server.set('view engine', 'html');

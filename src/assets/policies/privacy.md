@@ -12,7 +12,7 @@ The site is hosted on [Cloudflare Pages](https://pages.cloudflare.com/). To deli
 
 ## Links to other sites
 
-Pages link to GitHub, Maven Central and each project's own website. Those sites have their own privacy policies.
+Pages link to other sites, such as GitHub and project websites. Those sites have their own privacy policies.
 
 ## Email
 

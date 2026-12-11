@@ -11,7 +11,7 @@ In short: treat each other with respect, keep our spaces free of harassment for 
 
 ## Reporting a concern
 
-Report anything you experience or witness to **[CONDUCT CONTACT]**. Include what happened, where and when, who was involved, and links or screenshots if you have them.
+Report anything you experience or witness to **conduct@zeplinko.org**. Include what happened, where and when, who was involved, and links or screenshots if you have them.
 
 - Reports are handled by stewards who aren't involved in the situation. If a steward is involved, they take no part in handling it.
 - We keep the reporter's identity and the details of the report private.

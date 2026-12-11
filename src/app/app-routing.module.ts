@@ -19,9 +19,7 @@ export const routes: Routes = [
     data: {
       title: 'Projects',
       description:
-        'Every Zeplinko project, with its status, latest release and Maven coordinates. Search by name, description or artifact.',
-      // ?status= and ?q= are filters on the same page, not separate pages.
-      canonicalIgnoresQuery: true,
+        'Every Zeplinko project, with its status, latest release and package. Search by name, description or package.',
     },
   },
   {
@@ -48,7 +46,7 @@ export const routes: Routes = [
       description:
         'How to report a vulnerability in a Zeplinko project privately, what happens next, and which versions get security fixes.',
       source: '/assets/policies/security.md',
-      updated: '2026-12-08',
+      updated: '2026-12-11',
     },
   },
   {
@@ -63,7 +61,7 @@ export const routes: Routes = [
       description:
         'The Code of Conduct for every Zeplinko space, and how to report a concern.',
       source: '/assets/policies/code-of-conduct.md',
-      updated: '2026-12-08',
+      updated: '2026-12-11',
     },
   },
   {
@@ -78,7 +76,7 @@ export const routes: Routes = [
       description:
         'zeplinko.org uses no analytics, no cookies and no third-party requests. What Cloudflare processes to host the site.',
       source: '/assets/policies/privacy.md',
-      updated: '2026-12-08',
+      updated: '2026-12-10',
     },
   },
   // Keep last so dynamic routes can handle URLs without prerendered HTML.

@@ -1,5 +1,8 @@
 name: "Build PR"
 
+# Builds and tests every pull request. Pull request code runs here, so this
+# workflow can only read the repository and has no secrets. For a pull request
+# into staging, the "Preview" workflow then deploys the build uploaded below.
 on:
   pull_request:
     branches:
@@ -7,17 +10,23 @@ on:
       - production
       - "phase-*"
 
+# A newer commit on the same pull request replaces its running build.
+concurrency:
+  group: build-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   build-pr:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
           cache: "npm"
@@ -33,5 +42,18 @@ jobs:
       - name: Run Test
         run: npm run test
 
+      - name: Test Scripts
+        run: npm run test-scripts
+
       - name: App Build
         run: npm run build
+
+      # Static files only, for the "Preview" workflow. Hidden files are
+      # included for .well-known/security.txt.
+      - name: Upload Site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist/zeplinko-site/browser
+          include-hidden-files: true
+          retention-days: 3

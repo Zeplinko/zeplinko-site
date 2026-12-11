@@ -4,7 +4,7 @@ import { LatestReleasesComponent } from './latest-releases.component';
 import { PROJECT_FIXTURES } from '../../../data/test-fixtures';
 
 describe('LatestReleasesComponent', () => {
-  it('lists each release with version, month and coordinates', () => {
+  it('lists each release with version, month, package and registry', () => {
     const fixture = TestBed.createComponent(LatestReleasesComponent);
     fixture.componentRef.setInput('projects', [
       PROJECT_FIXTURES[1],
@@ -21,6 +21,9 @@ describe('LatestReleasesComponent', () => {
     expect(rows[0].textContent).toContain('Aug 2026');
     expect(rows[0].querySelector('code')?.textContent?.trim()).toBe(
       'org.zeplinko:beta-lib',
+    );
+    expect(rows[0].querySelector('p')?.textContent).toContain(
+      'on Maven Central',
     );
     expect(rows[1].querySelector('a')?.getAttribute('href')).toBe(
       'https://alpha-lib.zeplinko.org',

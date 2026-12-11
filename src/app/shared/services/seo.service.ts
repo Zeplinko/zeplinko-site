@@ -26,7 +26,7 @@ export class SeoService {
   setMeta(metadata: SeoMetadata): void {
     const isHome = metadata.title === 'Home';
     const fullTitle = isHome
-      ? `${SITE_NAME} · Open-source libraries built to last`
+      ? `${SITE_NAME} · Open-source projects built to last`
       : `${metadata.title} · ${SITE_NAME}`;
 
     const canonicalUrl = this.withTrailingSlash(
@@ -48,7 +48,6 @@ export class SeoService {
       content: metadata.description,
     });
     this.meta.updateTag({ property: 'og:type', content: type });
-    this.meta.updateTag({ property: 'og:url', content: canonicalUrl });
     this.meta.updateTag({ property: 'og:image', content: ogImage });
     this.meta.updateTag({
       name: 'twitter:card',
@@ -61,13 +60,33 @@ export class SeoService {
     });
     this.meta.updateTag({ name: 'twitter:image', content: ogImage });
 
-    this.setCanonical(canonicalUrl);
+    // A noindex page (the 404) has no address of its own to point search
+    // engines or link previews at, so it carries no canonical link or og:url.
+    // Its prerendered copy is served as 404.html for every unknown path.
+    if (metadata.noindex) {
+      this.removeCanonical();
+      this.meta.removeTag('property="og:url"');
+    } else {
+      this.setCanonical(canonicalUrl);
+      this.meta.updateTag({ property: 'og:url', content: canonicalUrl });
+    }
   }
 
+  // Pages without structured data carry no JSON-LD element at all: some
+  // validators report an empty one as an error.
   setStructuredData(data: object | null): void {
-    const el = this.document.getElementById(JSON_LD_ELEMENT_ID);
-    if (!el) return;
-    el.textContent = data ? JSON.stringify(data) : '';
+    let el = this.document.getElementById(JSON_LD_ELEMENT_ID);
+    if (!data) {
+      el?.remove();
+      return;
+    }
+    if (!el) {
+      el = this.document.createElement('script');
+      el.id = JSON_LD_ELEMENT_ID;
+      el.setAttribute('type', 'application/ld+json');
+      this.document.head.appendChild(el);
+    }
+    el.textContent = JSON.stringify(data);
   }
 
   private toAbsoluteUrl(pathOrUrl: string): string {
@@ -88,6 +107,10 @@ export class SeoService {
       url.pathname += '/';
     }
     return url.toString();
+  }
+
+  private removeCanonical(): void {
+    this.document.querySelector('link[rel="canonical"]')?.remove();
   }
 
   private setCanonical(absoluteUrl: string): void {

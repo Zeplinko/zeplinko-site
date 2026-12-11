@@ -36,6 +36,17 @@ build_project() {
   ng build
 }
 
+# Function to publish the prerendered /404 route as 404.html. Cloudflare Pages
+# serves that file, with a 404 status, for any path that has no page. Also
+# removes index.csr.html, Angular's unrendered client-side shell: every page is
+# prerendered, and Cloudflare would otherwise serve the shell at /index.csr.
+publish_404_page() {
+  echo "** Publishing 404.html..."
+  out=dist/zeplinko-site/browser
+  mv "$out/404/index.html" "$out/404.html" && rmdir "$out/404" &&
+    rm -f "$out/index.csr.html"
+}
+
 # Main function to orchestrate the steps
 main() {
   if register_git_hooks && \
@@ -43,7 +54,8 @@ main() {
      validate_content && \
      build_routes && \
      build_sitemap && \
-     build_project; then
+     build_project && \
+     publish_404_page; then
     echo "Build Succeeded"
     exit 0
   else

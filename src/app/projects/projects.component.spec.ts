@@ -3,8 +3,10 @@ import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { ProjectsComponent, SEARCH_DEBOUNCE_MS } from './projects.component';
+import { of } from 'rxjs';
+
 import { DataService } from '../shared/services/data.service';
-import { STUB_DATA_SERVICE } from '../data/test-fixtures';
+import { PROJECT_FIXTURES, STUB_DATA_SERVICE } from '../data/test-fixtures';
 
 describe('ProjectsComponent', () => {
   let harness: RouterTestingHarness;
@@ -59,7 +61,7 @@ describe('ProjectsComponent', () => {
 
   it('shows the counts for the current query on the buttons', async () => {
     await harness.navigateByUrl('/projects?q=org.zeplinko');
-    expect(filterButton('All').textContent).toContain('3');
+    expect(filterButton('All').textContent).toContain('2');
     expect(filterButton('Incubating').textContent).toContain('0');
   });
 
@@ -72,8 +74,9 @@ describe('ProjectsComponent', () => {
     harness.detectChanges();
 
     expect(router.url).toBe('/projects?status=incubating');
+    // scroll: 'manual' keeps the page where it is instead of jumping to the top.
     expect(navigate.calls.mostRecent().args[1]).toEqual(
-      jasmine.objectContaining({ replaceUrl: true }),
+      jasmine.objectContaining({ replaceUrl: true, scroll: 'manual' }),
     );
     expect(rowNames()).toEqual(['Gamma Lib']);
 
@@ -100,10 +103,46 @@ describe('ProjectsComponent', () => {
     expect(router.url).toBe('/projects?q=gamma');
   }));
 
-  it('shows the Attic message when the Attic filter has no matches', async () => {
-    await harness.navigateByUrl('/projects?status=attic&q=nothing-matches');
+  it('keeps a space typed at the end of the search', fakeAsync(() => {
+    harness.navigateByUrl('/projects');
+    tick();
+    harness.detectChanges();
+
+    const input = host().querySelector<HTMLInputElement>('#project-search')!;
+    input.value = 'commons ';
+    input.dispatchEvent(new Event('input'));
+    tick(SEARCH_DEBOUNCE_MS);
+    harness.detectChanges();
+
+    expect(router.url).toBe('/projects?q=commons');
+    expect(input.value).toBe('commons ');
+  }));
+
+  it('writes the search again after the URL dropped it', fakeAsync(() => {
+    harness.navigateByUrl('/projects?q=gamma');
+    tick();
+    harness.detectChanges();
+    // The header's Projects link reuses this page and clears the search.
+    harness.navigateByUrl('/projects');
+    tick();
+    harness.detectChanges();
+
+    const input = host().querySelector<HTMLInputElement>('#project-search')!;
+    input.value = 'gamma';
+    input.dispatchEvent(new Event('input'));
+    tick(SEARCH_DEBOUNCE_MS);
+    harness.detectChanges();
+
+    expect(router.url).toBe('/projects?q=gamma');
+  }));
+
+  it('suggests another search when a status has projects but none match', async () => {
+    await harness.navigateByUrl(
+      '/projects?status=incubating&q=nothing-matches',
+    );
     expect(host().textContent).toContain('No projects match');
-    expect(host().textContent).toContain('No projects are in the Attic.');
+    expect(host().textContent).toContain('Try a different search or status.');
+    expect(host().textContent).not.toContain('No projects are incubating');
     expect(host().querySelector('table')).toBeNull();
   });
 
@@ -111,6 +150,40 @@ describe('ProjectsComponent', () => {
     await harness.navigateByUrl('/projects?q=nothing-matches');
     expect(host().textContent).toContain('Try a different search or status.');
     expect(liveRegion()).toBe('0 projects');
+  });
+
+  describe('with no incubating or Attic projects', () => {
+    beforeEach(async () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          provideRouter([{ path: 'projects', component: ProjectsComponent }]),
+          {
+            provide: DataService,
+            useValue: {
+              ...STUB_DATA_SERVICE,
+              projects$: of(
+                PROJECT_FIXTURES.filter((p) => p.status === 'active'),
+              ),
+            },
+          },
+        ],
+      });
+      harness = await RouterTestingHarness.create();
+    });
+
+    it('explains an empty Attic', async () => {
+      await harness.navigateByUrl('/projects?status=attic');
+      expect(host().textContent).toContain('No projects are in the Attic.');
+      expect(host().querySelector('table')).toBeNull();
+    });
+
+    it('explains an empty Incubating status, even during a search', async () => {
+      await harness.navigateByUrl('/projects?status=incubating&q=json');
+      expect(host().textContent).toContain(
+        'No projects are incubating right now.',
+      );
+    });
   });
 
   it('treats an unknown status as all', async () => {
