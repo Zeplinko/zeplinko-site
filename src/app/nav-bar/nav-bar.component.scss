@@ -1,0 +1,41 @@
+// Phone: the list is a full-height panel under the 64px bar, shown when open.
+.nav-list {
+  @apply fixed inset-x-0 bottom-0 top-16 hidden flex-col gap-1 overflow-y-auto bg-white px-5 py-4;
+
+  &.is-open {
+    @apply flex;
+  }
+
+  @screen md {
+    @apply static flex flex-row items-center gap-7 overflow-visible bg-transparent p-0 text-[15px] font-medium;
+  }
+}
+
+.nav-link {
+  @apply relative block py-3 text-xl text-ink-2 no-underline;
+
+  &:hover {
+    @apply text-ink no-underline;
+  }
+
+  &.active {
+    @apply text-ink;
+  }
+
+  @screen md {
+    @apply py-1 text-[15px];
+
+    &.active::after {
+      content: "";
+      @apply absolute inset-x-0 -bottom-1.5 h-0.5 rounded-full bg-cobalt;
+    }
+  }
+}
+
+.github-link {
+  @apply mt-3 self-start md:mt-0;
+
+  mat-icon {
+    @apply h-4 w-4;
+  }
+}

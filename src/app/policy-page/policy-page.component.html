@@ -1,0 +1,16 @@
+<div class="border-0 border-b border-solid border-rule bg-white">
+  <div
+    class="z-container flex flex-col gap-[18px] pb-12 pt-10 sm:pb-14 sm:pt-[72px]"
+  >
+    <p class="z-eyebrow">Policy</p>
+    <h1 class="z-display sm:text-[56px]">{{ page.heading }}</h1>
+    <p class="m-0 text-sm text-ink-muted">
+      Last updated
+      <time [attr.datetime]="page.updated">{{ page.updated }}</time>
+    </p>
+  </div>
+</div>
+
+<div class="z-container pb-16 pt-6 sm:pb-24 sm:pt-8">
+  <markdown class="markdown-body block max-w-[760px]" [src]="page.source" />
+</div>
